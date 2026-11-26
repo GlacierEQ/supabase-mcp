@@ -3,22 +3,36 @@ import {
   parseMultipartStream,
 } from '@mjackson/multipart-parser';
 import type { InitData } from '@supabase/mcp-utils';
-import { fileURLToPath } from 'node:url';
+import { normalize } from 'node:path/posix';
 import packageJson from '../../package.json' with { type: 'json' };
-import { getDeploymentId, normalizeFilename } from '../edge-function.js';
-import { getLogQuery } from '../logs.js';
 import {
+  getDefaultImportMapPath,
+  getDeploymentId,
+  getFilenameFromUrlOrPath,
+  normalizeFilename,
+} from '../edge-function.js';
+import { getClickHouseLogQuery } from '../logs.js';
+import {
+  assertProjectScopedSuccess,
   assertSuccess,
   createManagementApiClient,
 } from '../management-api/index.js';
+import {
+  assertSuccessV2,
+  createManagementApiV2Client,
+} from '../management-api-v2/index.js';
+import type { components as ManagementApiV2Components } from '../management-api-v2/types.js';
 import { generatePassword } from '../password.js';
+import { createFeedbackOperations } from './feedback.js';
 import {
   applyMigrationOptionsSchema,
+  createNotebookOptionsSchema,
   createBranchOptionsSchema,
   createProjectOptionsSchema,
   deployEdgeFunctionOptionsSchema,
   executeSqlOptionsSchema,
   getLogsOptionsSchema,
+  queryLogsOptionsSchema,
   resetBranchOptionsSchema,
   type AccountOperations,
   type ApiKey,
@@ -37,7 +51,11 @@ import {
   type EdgeFunctionWithBody,
   type ExecuteSqlOptions,
   type GetLogsOptions,
+  type Notebook,
+  type NotebookOperations,
+  type QueryLogsOptions,
   type ResetBranchOptions,
+  type SecretOperations,
   type StorageConfig,
   type StorageOperations,
   type SupabasePlatform,
@@ -46,6 +64,21 @@ import {
 const { version } = packageJson;
 
 const SUCCESS_RESPONSE: SuccessResponse = { success: true };
+
+type HealthAdvisorName =
+  ManagementApiV2Components['schemas']['V2RunProjectAdvisorsBody']['data']['attributes']['lints'][number]['name'];
+
+const healthAdvisorNames = [
+  'log_data_api_error_rate_high',
+  'log_auth_error_rate_high',
+  'log_storage_error_rate_high',
+  'log_edge_function_error_rate_high',
+] as const satisfies readonly HealthAdvisorName[];
+
+const hiddenHealthAdvisorResultNames: ReadonlySet<string> = new Set([
+  'project_not_active',
+  'advisor_check_unavailable',
+]);
 
 export type SupabaseApiPlatformOptions = {
   /**
@@ -69,7 +102,13 @@ export function createSupabaseApiPlatform(
 
   const managementApiUrl = apiUrl ?? 'https://api.supabase.com';
 
+  let userId: string | undefined;
+
   let managementApiClient = createManagementApiClient(
+    managementApiUrl,
+    accessToken
+  );
+  let managementApiV2Client = createManagementApiV2Client(
     managementApiUrl,
     accessToken
   );
@@ -191,7 +230,11 @@ export function createSupabaseApiPlatform(
         }
       );
 
-      assertSuccess(response, 'Failed to execute SQL query');
+      assertProjectScopedSuccess(
+        response,
+        'Failed to execute SQL query',
+        projectId
+      );
 
       return response.data as unknown as T[];
     },
@@ -207,7 +250,11 @@ export function createSupabaseApiPlatform(
         }
       );
 
-      assertSuccess(response, 'Failed to fetch migrations');
+      assertProjectScopedSuccess(
+        response,
+        'Failed to fetch migrations',
+        projectId
+      );
 
       return response.data;
     },
@@ -229,7 +276,11 @@ export function createSupabaseApiPlatform(
         }
       );
 
-      assertSuccess(response, 'Failed to apply migration');
+      assertProjectScopedSuccess(
+        response,
+        'Failed to apply migration',
+        projectId
+      );
 
       // Intentionally don't return the result of the migration
       // to avoid prompt injection attacks. If the migration failed,
@@ -238,14 +289,15 @@ export function createSupabaseApiPlatform(
   };
 
   const debugging: DebuggingOperations = {
+    logsDialect: 'clickhouse',
     async getLogs(projectId: string, options: GetLogsOptions) {
       const { service, iso_timestamp_start, iso_timestamp_end } =
         getLogsOptionsSchema.parse(options);
 
-      const sql = getLogQuery(service);
+      const sql = getClickHouseLogQuery(service);
 
       const response = await managementApiClient.GET(
-        '/v1/projects/{ref}/analytics/endpoints/logs.all',
+        '/v1/projects/{ref}/analytics/endpoints/logs',
         {
           params: {
             path: {
@@ -261,6 +313,30 @@ export function createSupabaseApiPlatform(
       );
 
       assertSuccess(response, 'Failed to fetch logs');
+
+      return response.data;
+    },
+    async queryLogs(projectId: string, options: QueryLogsOptions) {
+      const { sql, iso_timestamp_start, iso_timestamp_end } =
+        queryLogsOptionsSchema.parse(options);
+
+      const response = await managementApiClient.GET(
+        '/v1/projects/{ref}/analytics/endpoints/logs',
+        {
+          params: {
+            path: {
+              ref: projectId,
+            },
+            query: {
+              sql,
+              iso_timestamp_start,
+              iso_timestamp_end,
+            },
+          },
+        }
+      );
+
+      assertSuccess(response, 'Failed to query logs');
 
       return response.data;
     },
@@ -296,6 +372,39 @@ export function createSupabaseApiPlatform(
 
       return response.data;
     },
+    async getHealthAdvisors(projectId: string, options) {
+      const response = await managementApiV2Client.POST(
+        '/v2/projects/{ref}/advisors/run',
+        {
+          params: {
+            path: {
+              ref: projectId,
+            },
+          },
+          body: {
+            data: {
+              type: 'project_advisors',
+              attributes: {
+                lints: healthAdvisorNames.map((name) => ({ name })),
+              },
+            },
+          },
+        }
+      );
+
+      assertSuccessV2(response, 'Failed to fetch health advisors');
+
+      const attributes = response.data.data.attributes;
+
+      return {
+        ...attributes,
+        lints: options?.includeUnavailable
+          ? attributes.lints
+          : attributes.lints.filter(
+              ({ name }) => !hiddenHealthAdvisorResultNames.has(name)
+            ),
+      };
+    },
   };
 
   const development: DevelopmentOperations = {
@@ -312,7 +421,7 @@ export function createSupabaseApiPlatform(
               ref: projectId,
             },
             query: {
-              reveal: false,
+              reveal: 'false',
             },
           },
         }
@@ -369,7 +478,7 @@ export function createSupabaseApiPlatform(
         id: key.id ?? undefined,
       }));
     },
-    async generateTypescriptTypes(projectId: string) {
+    async generateTypescriptTypes(projectId: string, { schemas } = {}) {
       const response = await managementApiClient.GET(
         '/v1/projects/{ref}/types/typescript',
         {
@@ -377,6 +486,11 @@ export function createSupabaseApiPlatform(
             path: {
               ref: projectId,
             },
+            // Omit the query when no schemas are given so the API applies its
+            // default (`public`), exactly as before this option existed.
+            ...(schemas && {
+              query: { included_schemas: schemas.join(',') },
+            }),
           },
         }
       );
@@ -412,18 +526,14 @@ export function createSupabaseApiPlatform(
         const entrypoint_path = edgeFunction.entrypoint_path
           ? normalizeFilename({
               deploymentId,
-              filename: fileURLToPath(edgeFunction.entrypoint_path, {
-                windows: false,
-              }),
+              filename: getFilenameFromUrlOrPath(edgeFunction.entrypoint_path),
             })
           : undefined;
 
         const import_map_path = edgeFunction.import_map_path
           ? normalizeFilename({
               deploymentId,
-              filename: fileURLToPath(edgeFunction.import_map_path, {
-                windows: false,
-              }),
+              filename: getFilenameFromUrlOrPath(edgeFunction.import_map_path),
             })
           : undefined;
 
@@ -464,18 +574,14 @@ export function createSupabaseApiPlatform(
       const entrypoint_path = edgeFunction.entrypoint_path
         ? normalizeFilename({
             deploymentId,
-            filename: fileURLToPath(edgeFunction.entrypoint_path, {
-              windows: false,
-            }),
+            filename: getFilenameFromUrlOrPath(edgeFunction.entrypoint_path),
           })
         : undefined;
 
       const import_map_path = edgeFunction.import_map_path
         ? normalizeFilename({
             deploymentId,
-            filename: fileURLToPath(edgeFunction.import_map_path, {
-              windows: false,
-            }),
+            filename: getFilenameFromUrlOrPath(edgeFunction.import_map_path),
           })
         : undefined;
 
@@ -554,13 +660,14 @@ export function createSupabaseApiPlatform(
         existingEdgeFunction = await functions.getEdgeFunction(projectId, name);
       } catch (error) {}
 
-      const import_map_file = inputFiles.find((file) =>
-        ['deno.json', 'import_map.json'].includes(file.name)
-      );
-
-      // Use existing import map path or file name heuristic if not provided
-      import_map_path ??=
-        existingEdgeFunction?.import_map_path ?? import_map_file?.name;
+      // If not provided, keep the existing import map path while its file is
+      // still part of the upload. Otherwise fall back to the file name heuristic.
+      const existingImportMapPath = existingEdgeFunction?.import_map_path;
+      import_map_path ??= inputFiles.some(
+        (file) => normalize(file.name) === existingImportMapPath
+      )
+        ? existingImportMapPath
+        : getDefaultImportMapPath(inputFiles);
 
       const response = await managementApiClient.POST(
         '/v1/projects/{ref}/functions/deploy',
@@ -775,6 +882,106 @@ export function createSupabaseApiPlatform(
     },
   };
 
+  const secrets: SecretOperations = {
+    async getUpdatedAt(projectId: string, name: string) {
+      const response = await managementApiClient.GET(
+        '/v1/projects/{ref}/secrets',
+        {
+          params: {
+            path: {
+              ref: projectId,
+            },
+          },
+        }
+      );
+
+      assertSuccess(response, 'Failed to fetch secrets');
+
+      const secret = response.data.find((s) => s.name === name);
+      if (!secret || !secret.updated_at) {
+        return undefined;
+      }
+
+      return new Date(secret.updated_at);
+    },
+  };
+
+  const notebooks: NotebookOperations = {
+    async createNotebook(projectId, options) {
+      const attributes = createNotebookOptionsSchema.parse(options);
+      const response = await managementApiV2Client.POST(
+        '/v2/projects/{ref}/notebooks',
+        {
+          params: { path: { ref: projectId } },
+          body: { data: { type: 'notebook', attributes } },
+        }
+      );
+
+      assertSuccessV2(response, 'Failed to create notebook');
+
+      const { id, attributes: notebook } = response.data.data;
+      return { id, ...notebook };
+    },
+    async listNotebooks(projectId: string) {
+      const notebooks: Notebook[] = [];
+      let cursor: string | undefined;
+
+      do {
+        const response = await managementApiV2Client.GET(
+          '/v2/projects/{ref}/notebooks',
+          {
+            params: {
+              path: {
+                ref: projectId,
+              },
+              query: cursor ? { page: { after: cursor } } : undefined,
+            },
+          }
+        );
+
+        assertSuccessV2(response, "Failed to retrieve project's notebooks");
+
+        notebooks.push(
+          ...response.data.data.map(({ id, attributes }) => ({
+            id,
+            ...attributes,
+          }))
+        );
+
+        cursor = getNextNotebooksCursor(response.data.links.next);
+      } while (cursor);
+
+      return notebooks;
+    },
+    async getNotebook(projectId: string, notebookId: string) {
+      const response = await managementApiV2Client.GET(
+        '/v2/projects/{ref}/notebooks/{id}',
+        {
+          params: {
+            path: {
+              ref: projectId,
+              id: notebookId,
+            },
+          },
+        }
+      );
+
+      assertSuccessV2(response, 'Failed to retrieve notebook');
+
+      const { id, attributes } = response.data.data;
+
+      return { id, ...attributes };
+    },
+    async deleteNotebook(projectId: string, notebookId: string) {
+      const response = await managementApiV2Client.DELETE(
+        '/v2/projects/{ref}/notebooks/{id}',
+        { params: { path: { ref: projectId, id: notebookId } } }
+      );
+
+      assertSuccessV2(response, 'Failed to delete notebook');
+    },
+  };
+
   const platform: SupabasePlatform = {
     async init(info: InitData) {
       const { clientInfo } = info;
@@ -782,13 +989,19 @@ export function createSupabaseApiPlatform(
         throw new Error('Client info is required');
       }
 
-      // Re-initialize the management API client with the user agent
+      // Re-initialize the management API clients with the user agent
+      const userAgentHeaders = {
+        'User-Agent': `supabase-mcp/${version} (${clientInfo.name}/${clientInfo.version})`,
+      };
       managementApiClient = createManagementApiClient(
         managementApiUrl,
         accessToken,
-        {
-          'User-Agent': `supabase-mcp/${version} (${clientInfo.name}/${clientInfo.version})`,
-        }
+        userAgentHeaders
+      );
+      managementApiV2Client = createManagementApiV2Client(
+        managementApiUrl,
+        accessToken,
+        userAgentHeaders
       );
     },
     account,
@@ -798,9 +1011,41 @@ export function createSupabaseApiPlatform(
     functions,
     branching,
     storage,
+    secrets,
+    notebooks,
+    feedback: createFeedbackOperations({
+      // Staging, local, and custom API URLs keep their feedback out of production
+      environment:
+        new URL(managementApiUrl).origin === 'https://api.supabase.com'
+          ? 'production'
+          : 'staging',
+      async getUserId() {
+        // X-Gotrue-Id is set on every response, see how CLI uses this too: https://github.com/supabase/cli/blob/8a549dffa6bc5c88069c61c1f55ef55ad9b82ae2/apps/cli/src/command-internal/identity-stitch.ts#L10-L20
+        userId ??=
+          (
+            await managementApiClient.GET('/v1/profile', {
+              signal: AbortSignal.timeout(5_000),
+            })
+          ).response.headers.get('X-Gotrue-Id') ?? undefined;
+        return userId;
+      },
+    }),
   };
 
   return platform;
+}
+
+/**
+ * Extracts the `page[after]` cursor from a JSON:API `links.next` URL path
+ * (e.g. `/v2/projects/{ref}/notebooks?page[size]=10&page[after]=<cursor>`).
+ */
+function getNextNotebooksCursor(next: string | null | undefined) {
+  if (!next) {
+    return undefined;
+  }
+
+  const url = new URL(next, 'https://supabase.com');
+  return url.searchParams.get('page[after]') ?? undefined;
 }
 
 function getProjectDomain(apiHostname: string) {

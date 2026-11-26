@@ -1,8 +1,31 @@
-import { tool } from '@supabase/mcp-utils';
+import {
+  inputRequired,
+  type RequestStateCodec,
+  type ServerContext,
+} from '@modelcontextprotocol/server';
+import {
+  type ToolObservation,
+  tool,
+  ToolCallerError,
+} from '@supabase/mcp-utils';
+import type { ObservationFact } from '../observation.js';
 import { z } from 'zod/v4';
 import type { ToolDefs } from './util.js';
+import {
+  actionOnlyElicitationSchema,
+  callBeforeConfirmingDescription,
+  checkConfirmationState,
+  confirmCostIdDescription,
+  isFormCapable,
+  observeOperation,
+  missingConfirmCostIdMessage,
+  optionalConfirmCostIdDescription,
+  projectCostStateSchema,
+  type ElicitationState,
+} from './confirmation.js';
 import type { AccountOperations } from '../platform/types.js';
 import { organizationSchema, projectSchema } from '../platform/types.js';
+import { CREATE_PROJECT_UI_URI } from '../resources/app-resources.js';
 import { getBranchCost, getNextProjectCost } from '../pricing.js';
 import { AWS_REGION_CODES } from '../regions.js';
 import { hashObject } from '../util.js';
@@ -10,6 +33,15 @@ import { hashObject } from '../util.js';
 type AccountToolsOptions = {
   account: AccountOperations;
   readOnly?: boolean;
+  /**
+   * Enables confirmation via elicitation inside `create_project` for clients
+   * that declare per-request form capability (see `isFormCapable`). Absent,
+   * `create_project` keeps requiring `confirm_cost_id` from `confirm_cost`
+   * unchanged.
+   */
+  confirmation?: {
+    codec: RequestStateCodec<ElicitationState>;
+  };
 };
 
 const listOrganizationsInputSchema = z.object({});
@@ -74,14 +106,21 @@ const createProjectInputSchema = z.object({
   confirm_cost_id: z
     .string({
       error: (issue) =>
-        issue.input === undefined
-          ? 'User must confirm understanding of costs before creating a project.'
-          : undefined,
+        issue.input === undefined ? missingConfirmCostIdMessage : undefined,
     })
-    .describe('The cost confirmation ID. Call `confirm_cost` first.'),
+    .describe(confirmCostIdDescription),
 });
 
 const createProjectOutputSchema = projectSchema;
+
+const createProjectInputSchemaWithElicitation = createProjectInputSchema.extend(
+  {
+    confirm_cost_id: z
+      .string()
+      .optional()
+      .describe(optionalConfirmCostIdDescription),
+  }
+);
 
 const pauseProjectInputSchema = z.object({
   project_id: z.string(),
@@ -139,7 +178,8 @@ export const accountToolDefs = {
     },
   },
   get_project: {
-    description: 'Gets details for a Supabase project.',
+    description:
+      'Gets details for a Supabase project. `status` is `ACTIVE_HEALTHY` when the project is ready for database tools; other values such as `COMING_UP`, `RESTORING`, or `INACTIVE` (paused) mean database calls will fail or time out.',
     parameters: getProjectInputSchema,
     outputSchema: getProjectOutputSchema,
     annotations: {
@@ -165,7 +205,7 @@ export const accountToolDefs = {
   },
   confirm_cost: {
     description:
-      'Ask the user to confirm their understanding of the cost of creating a new project or branch. Call `get_cost` first. Returns a unique ID for this confirmation which should be passed to `create_project` or `create_branch`.',
+      'Returns a confirmation ID for the cost of a new project or branch returned by `get_cost`. Only call this after the user has explicitly agreed to that cost in the conversation. Pass the ID to `create_project` or `create_branch`.',
     parameters: confirmCostInputSchema,
     outputSchema: confirmCostOutputSchema,
     annotations: {
@@ -177,10 +217,10 @@ export const accountToolDefs = {
     },
   },
   create_project: {
-    description:
-      'Creates a new Supabase project. Always ask the user which organization to create the project in. The project can take a few minutes to initialize - use `get_project` to check the status.',
+    description: `Creates a new Supabase project, which can add to the organization's bill. The user must agree to any nonzero quoted cost before the project is created. ${callBeforeConfirmingDescription} A project quoted at $0 may be created without a cost-confirmation form. Always ask the user which organization to create the project in. The project can take a few minutes to initialize. Call \`get_project\`, waiting a few seconds between checks, until \`status\` is \`ACTIVE_HEALTHY\` before running SQL, migrations, or other database tools against it. If \`status\` becomes \`INIT_FAILED\` or \`REMOVED\`, stop and tell the user.`,
     parameters: createProjectInputSchema,
     outputSchema: createProjectOutputSchema,
+    _meta: { ui: { resourceUri: CREATE_PROJECT_UI_URI } },
     annotations: {
       title: 'Create project',
       readOnlyHint: false,
@@ -215,7 +255,11 @@ export const accountToolDefs = {
   },
 } as const satisfies ToolDefs;
 
-export function getAccountTools({ account, readOnly }: AccountToolsOptions) {
+export function getAccountTools({
+  account,
+  readOnly,
+  confirmation,
+}: AccountToolsOptions) {
   return {
     list_organizations: tool({
       ...accountToolDefs.list_organizations,
@@ -262,31 +306,167 @@ export function getAccountTools({ account, readOnly }: AccountToolsOptions) {
     }),
     create_project: tool({
       ...accountToolDefs.create_project,
-      execute: async ({ name, region, organization_id, confirm_cost_id }) => {
-        if (readOnly) {
-          throw new Error('Cannot create a project in read-only mode.');
-        }
-
-        const cost = await getNextProjectCost(account, organization_id);
-        const costHash = await hashObject(cost);
-        if (costHash !== confirm_cost_id) {
-          throw new Error(
-            'Cost confirmation ID does not match the expected cost of creating a project.'
-          );
-        }
-
-        return await account.createProject({
+      parameters: confirmation
+        ? createProjectInputSchemaWithElicitation
+        : createProjectInputSchema,
+      execute: async (
+        {
           name,
           region,
           organization_id,
+          confirm_cost_id,
+        }: z.infer<typeof createProjectInputSchemaWithElicitation>,
+        ctx: ServerContext,
+        observation?: ToolObservation<ObservationFact>
+      ) => {
+        const receivedAt = Date.now();
+        if (readOnly) {
+          observation?.record({
+            kind: 'confirmation_decision',
+            feature: 'cost',
+            route: 'blocked',
+            reason: 'read_only',
+          });
+          throw new ToolCallerError(
+            'Cannot create a project in read-only mode.'
+          );
+        }
+
+        if (confirmation && isFormCapable(ctx)) {
+          const { codec } = confirmation;
+          const cost = await getNextProjectCost(account, organization_id);
+          const state = ctx.mcpReq.requestState<unknown>();
+          if (!state && cost.amount === 0) {
+            observation?.record({
+              kind: 'confirmation_decision',
+              feature: 'cost',
+              route: 'bypass',
+              reason: 'zero_cost',
+            });
+            return await observeOperation('cost', observation?.record, () =>
+              account.createProject({ name, region, organization_id })
+            );
+          }
+
+          observation?.record({
+            kind: 'confirmation_decision',
+            feature: 'cost',
+            route: 'inline',
+            reason: 'eligible',
+          });
+
+          const costSuffix = cost.recurrence === 'monthly' ? '/month' : '/hr';
+
+          const askForConfirmation = async () => {
+            return inputRequired({
+              inputRequests: {
+                confirm_cost: inputRequired.elicit({
+                  mode: 'form',
+                  message: [
+                    `Project: $${cost.amount}${costSuffix} until deleted.`,
+                    'Billed hourly while running; paused projects are not billed.',
+                    'Standard rate, before plan allowances or exemptions.',
+                  ].join('\n'),
+                  requestedSchema: actionOnlyElicitationSchema,
+                }),
+              },
+              requestState: await codec.mint(
+                {
+                  tool: 'create_project',
+                  name,
+                  region,
+                  organization_id,
+                  cost,
+                  issued_at: Date.now(),
+                },
+                ctx
+              ),
+            });
+          };
+
+          const confirmationState = await checkConfirmationState({
+            ctx,
+            tool: 'create_project',
+            schema: projectCostStateSchema,
+            receivedAt,
+            requestKey: 'confirm_cost',
+            askForConfirmation,
+            observation,
+            argsMatch: (state) =>
+              state.name === name &&
+              state.region === region &&
+              state.organization_id === organization_id,
+            payloadMatch: (state) =>
+              cost.amount === 0 ||
+              (state.cost.type === cost.type &&
+                state.cost.recurrence === cost.recurrence &&
+                state.cost.amount === cost.amount),
+            declinedText: 'Project creation was declined.',
+          });
+          switch (confirmationState.kind) {
+            case 'reprompt':
+            case 'terminal':
+              return confirmationState.result;
+            case 'proceed':
+              return await observeOperation('cost', observation?.record, () =>
+                account.createProject({
+                  name: confirmationState.state.name,
+                  region: confirmationState.state.region,
+                  organization_id: confirmationState.state.organization_id,
+                })
+              );
+          }
+        }
+
+        // Legacy clients only: form-capable clients returned above.
+        const cost = await getNextProjectCost(account, organization_id);
+        if (cost.amount === 0) {
+          observation?.record({
+            kind: 'confirmation_decision',
+            feature: 'cost',
+            route: 'bypass',
+            reason: 'zero_cost',
+          });
+          return await observeOperation('cost', observation?.record, () =>
+            account.createProject({ name, region, organization_id })
+          );
+        }
+
+        // Without this, a missing ID would hit the opaque hash-mismatch error below.
+        if (!confirm_cost_id) {
+          throw new ToolCallerError(missingConfirmCostIdMessage, {
+            kind: 'confirmation_required',
+          });
+        }
+
+        // confirmation is the server option enabling inline confirmation; legacy means no form support or no configuration.
+        const reason = confirmation ? 'capability_missing' : 'not_configured';
+        observation?.record({
+          kind: 'confirmation_decision',
+          feature: 'cost',
+          route: 'legacy',
+          reason,
         });
+        const costHash = await hashObject(cost);
+        if (costHash !== confirm_cost_id) {
+          throw new ToolCallerError(
+            'Cost confirmation ID does not match the expected cost of creating a project.',
+            { kind: 'confirmation_required' }
+          );
+        }
+
+        return await observeOperation('cost', observation?.record, () =>
+          account.createProject({ name, region, organization_id })
+        );
       },
     }),
     pause_project: tool({
       ...accountToolDefs.pause_project,
       execute: async ({ project_id }) => {
         if (readOnly) {
-          throw new Error('Cannot pause a project in read-only mode.');
+          throw new ToolCallerError(
+            'Cannot pause a project in read-only mode.'
+          );
         }
 
         await account.pauseProject(project_id);
@@ -297,7 +477,9 @@ export function getAccountTools({ account, readOnly }: AccountToolsOptions) {
       ...accountToolDefs.restore_project,
       execute: async ({ project_id }) => {
         if (readOnly) {
-          throw new Error('Cannot restore a project in read-only mode.');
+          throw new ToolCallerError(
+            'Cannot restore a project in read-only mode.'
+          );
         }
 
         await account.restoreProject(project_id);

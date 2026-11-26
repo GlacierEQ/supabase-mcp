@@ -10,7 +10,7 @@ on:
 jobs:
   preview:
     if: >
-      github.repository == 'supabase-community/supabase-mcp' &&
+      github.repository == 'supabase/mcp' &&
       github.event_name == 'pull_request' &&
       contains(github.event.pull_request.labels.*.name, 'publish-preview')
     runs-on: ubuntu-latest
@@ -27,6 +27,18 @@ jobs:
           install: true
           cache: true
 
+      - name: Configure DepthFirst dependency firewall
+        shell: bash
+        env:
+          DF_FIREWALL_TOKEN: ${{ secrets.DF_FIREWALL_TOKEN }}
+        run: |
+          if [ -n "$DF_FIREWALL_TOKEN" ]; then
+            {
+              echo "registry=https://firewall.depthfirst.com/npm/"
+              echo "//firewall.depthfirst.com/npm/:_authToken=${DF_FIREWALL_TOKEN}"
+            } >> ~/.npmrc
+          fi
+
       - name: Install dependencies
         run: pnpm install --ignore-scripts
 
@@ -34,4 +46,4 @@ jobs:
         run: pnpm build
 
       - name: Publish preview packages
-        run: pnpm exec pkg-pr-new publish --commentWithSha --pnpm --packageManager=pnpm './packages/mcp-utils' './packages/mcp-server-supabase' './packages/mcp-server-postgrest'
+        run: pnpm exec pkg-pr-new publish --commentWithSha --pnpm --packageManager=pnpm './packages/mcp-utils' './packages/mcp-server-supabase'

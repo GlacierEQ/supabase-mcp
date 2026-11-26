@@ -1,134 +1,31 @@
-import { Client } from '@modelcontextprotocol/sdk/client/index.js';
-import {
-  CallToolResultSchema,
-  type CallToolRequest,
-} from '@modelcontextprotocol/sdk/types.js';
-import { StreamTransport } from '@supabase/mcp-utils';
-import { codeBlock, stripIndent } from 'common-tags';
-import gqlmin from 'gqlmin';
-import { setupServer } from 'msw/node';
-import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import { globalRegistry } from 'zod/v4';
 import {
   ACCESS_TOKEN,
   API_URL,
   contentApiMockSchema,
-  createBranch,
   createOrganization,
   createProject,
+  createProjectFixture,
   MCP_CLIENT_NAME,
   MCP_CLIENT_VERSION,
-  mockBranches,
-  mockContentApi,
   mockContentApiSchemaLoadCount,
-  mockManagementApi,
-  mockOrgs,
-  mockProjects,
 } from '../test/mocks.js';
+import { createServerHarness } from '../test/server-harness.js';
+import { isToolCallerError } from '@supabase/mcp-utils';
 import { createSupabaseApiPlatform } from './platform/api-platform.js';
 import type { SupabasePlatform } from './platform/types.js';
-import { BRANCH_COST_HOURLY, PROJECT_COST_MONTHLY } from './pricing.js';
+import { createMcpHandler } from '@modelcontextprotocol/server';
 import { createSupabaseMcpServer, instructions } from './server.js';
-import {
-  createToolSchemas,
-  supabaseMcpToolSchemas,
-} from './tools/tool-schemas.js';
+import { supabaseMcpToolSchemas } from './tools/tool-schemas.js';
+import { stripIndent } from 'common-tags';
+import gqlmin from 'gqlmin';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { globalRegistry, ZodError } from 'zod/v4';
 
-let mockServer: ReturnType<typeof setupServer> | undefined;
+const harness = createServerHarness();
+const setup = harness.setup;
 
-beforeEach(async () => {
-  mockOrgs.clear();
-  mockProjects.clear();
-  mockBranches.clear();
-  mockContentApiSchemaLoadCount.value = 0;
-
-  mockServer = setupServer(...mockContentApi, ...mockManagementApi);
-  mockServer.listen({ onUnhandledRequest: 'error' });
-});
-
-afterEach(() => {
-  mockServer?.close();
-});
-
-type SetupOptions = {
-  accessToken?: string;
-  projectId?: string;
-  platform?: SupabasePlatform;
-  readOnly?: boolean;
-  features?: string[];
-};
-
-/**
- * Sets up an MCP client and server for testing.
- */
-async function setup(options: SetupOptions = {}) {
-  const { accessToken = ACCESS_TOKEN, projectId, readOnly, features } = options;
-  const clientTransport = new StreamTransport();
-  const serverTransport = new StreamTransport();
-
-  clientTransport.readable.pipeTo(serverTransport.writable);
-  serverTransport.readable.pipeTo(clientTransport.writable);
-
-  const client = new Client(
-    {
-      name: MCP_CLIENT_NAME,
-      version: MCP_CLIENT_VERSION,
-    },
-    {
-      capabilities: {},
-    }
-  );
-
-  const platform =
-    options.platform ??
-    createSupabaseApiPlatform({
-      accessToken,
-      apiUrl: API_URL,
-    });
-
-  const server = createSupabaseMcpServer({
-    platform,
-    projectId,
-    readOnly,
-    features,
-  });
-
-  await server.connect(serverTransport);
-  await client.connect(clientTransport);
-
-  /**
-   * Calls a tool with the given parameters.
-   *
-   * Wrapper around the `client.callTool` method to handle the response and errors.
-   */
-  async function callTool(params: CallToolRequest['params']) {
-    const output = await client.callTool(params);
-    const { content } = CallToolResultSchema.parse(output);
-    const [textContent] = content;
-
-    if (!textContent) {
-      return undefined;
-    }
-
-    if (textContent.type !== 'text') {
-      throw new Error('tool result content is not text');
-    }
-
-    if (textContent.text === '') {
-      throw new Error('tool result content is empty');
-    }
-
-    const result = JSON.parse(textContent.text);
-
-    if (output.isError) {
-      throw new Error(result.error.message);
-    }
-
-    return result;
-  }
-
-  return { client, clientTransport, callTool, server, serverTransport };
-}
+beforeEach(() => harness.reset());
+afterEach(() => harness.close());
 
 describe('init', () => {
   test('server returns instructions', async () => {
@@ -138,1200 +35,6 @@ describe('init', () => {
 });
 
 describe('tools', () => {
-  test('list organizations', async () => {
-    const { callTool } = await setup();
-
-    const org1 = await createOrganization({
-      name: 'Org 1',
-      plan: 'free',
-      allowed_release_channels: ['ga'],
-    });
-    const org2 = await createOrganization({
-      name: 'Org 2',
-      plan: 'free',
-      allowed_release_channels: ['ga'],
-    });
-
-    const result = await callTool({
-      name: 'list_organizations',
-      arguments: {},
-    });
-
-    expect(result).toEqual({
-      organizations: [
-        { id: org1.id, slug: org1.slug, name: org1.name },
-        { id: org2.id, slug: org2.slug, name: org2.name },
-      ],
-    });
-  });
-
-  test('get organization', async () => {
-    const { callTool } = await setup();
-
-    const org = await createOrganization({
-      name: 'My Org',
-      plan: 'free',
-      allowed_release_channels: ['ga'],
-    });
-
-    const result = await callTool({
-      name: 'get_organization',
-      arguments: {
-        id: org.id,
-      },
-    });
-
-    expect(result).toEqual(org);
-  });
-
-  test('get next project cost for free org', async () => {
-    const { callTool } = await setup();
-
-    const freeOrg = await createOrganization({
-      name: 'Free Org',
-      plan: 'free',
-      allowed_release_channels: ['ga'],
-    });
-
-    const result = await callTool({
-      name: 'get_cost',
-      arguments: {
-        type: 'project',
-        organization_id: freeOrg.id,
-      },
-    });
-
-    expect(result).toEqual({
-      type: 'project',
-      amount: 0,
-      recurrence: 'monthly',
-    });
-  });
-
-  test('get next project cost for paid org with 0 projects', async () => {
-    const { callTool } = await setup();
-
-    const paidOrg = await createOrganization({
-      name: 'Paid Org',
-      plan: 'pro',
-      allowed_release_channels: ['ga'],
-    });
-
-    const result = await callTool({
-      name: 'get_cost',
-      arguments: {
-        type: 'project',
-        organization_id: paidOrg.id,
-      },
-    });
-
-    expect(result).toEqual({
-      type: 'project',
-      amount: 0,
-      recurrence: 'monthly',
-    });
-  });
-
-  test('get next project cost for paid org with > 0 active projects', async () => {
-    const { callTool } = await setup();
-
-    const paidOrg = await createOrganization({
-      name: 'Paid Org',
-      plan: 'pro',
-      allowed_release_channels: ['ga'],
-    });
-
-    const priorProject = await createProject({
-      name: 'Project 1',
-      region: 'us-east-1',
-      organization_id: paidOrg.id,
-    });
-    priorProject.status = 'ACTIVE_HEALTHY';
-
-    const result = await callTool({
-      name: 'get_cost',
-      arguments: {
-        type: 'project',
-        organization_id: paidOrg.id,
-      },
-    });
-
-    expect(result).toEqual({
-      type: 'project',
-      amount: PROJECT_COST_MONTHLY,
-      recurrence: 'monthly',
-    });
-  });
-
-  test('get next project cost for paid org with > 0 inactive projects', async () => {
-    const { callTool } = await setup();
-
-    const paidOrg = await createOrganization({
-      name: 'Paid Org',
-      plan: 'pro',
-      allowed_release_channels: ['ga'],
-    });
-
-    const priorProject = await createProject({
-      name: 'Project 1',
-      region: 'us-east-1',
-      organization_id: paidOrg.id,
-    });
-    priorProject.status = 'INACTIVE';
-
-    const result = await callTool({
-      name: 'get_cost',
-      arguments: {
-        type: 'project',
-        organization_id: paidOrg.id,
-      },
-    });
-
-    expect(result).toEqual({
-      type: 'project',
-      amount: 0,
-      recurrence: 'monthly',
-    });
-  });
-
-  test('get branch cost', async () => {
-    const { callTool } = await setup();
-
-    const paidOrg = await createOrganization({
-      name: 'Paid Org',
-      plan: 'pro',
-      allowed_release_channels: ['ga'],
-    });
-
-    const result = await callTool({
-      name: 'get_cost',
-      arguments: {
-        type: 'branch',
-        organization_id: paidOrg.id,
-      },
-    });
-
-    expect(result).toEqual({
-      type: 'branch',
-      amount: BRANCH_COST_HOURLY,
-      recurrence: 'hourly',
-    });
-  });
-
-  test('list projects', async () => {
-    const { callTool } = await setup();
-
-    const org = await createOrganization({
-      name: 'My Org',
-      plan: 'free',
-      allowed_release_channels: ['ga'],
-    });
-
-    const project1 = await createProject({
-      name: 'Project 1',
-      region: 'us-east-1',
-      organization_id: org.id,
-    });
-
-    const project2 = await createProject({
-      name: 'Project 2',
-      region: 'us-east-1',
-      organization_id: org.id,
-    });
-
-    const result = await callTool({
-      name: 'list_projects',
-      arguments: {},
-    });
-
-    expect(result).toEqual({ projects: [project1.details, project2.details] });
-  });
-
-  test('get project', async () => {
-    const { callTool } = await setup();
-
-    const org = await createOrganization({
-      name: 'My Org',
-      plan: 'free',
-      allowed_release_channels: ['ga'],
-    });
-
-    const project = await createProject({
-      name: 'Project 1',
-      region: 'us-east-1',
-      organization_id: org.id,
-    });
-
-    const result = await callTool({
-      name: 'get_project',
-      arguments: {
-        id: project.id,
-      },
-    });
-
-    expect(result).toEqual(project.details);
-  });
-
-  test('create project', async () => {
-    const { callTool } = await setup();
-
-    const freeOrg = await createOrganization({
-      name: 'Free Org',
-      plan: 'free',
-      allowed_release_channels: ['ga'],
-    });
-
-    const confirm_cost_id_result = await callTool({
-      name: 'confirm_cost',
-      arguments: {
-        type: 'project',
-        recurrence: 'monthly',
-        amount: 0,
-      },
-    });
-
-    const newProject = {
-      name: 'New Project',
-      region: 'us-east-1',
-      organization_id: freeOrg.id,
-      confirm_cost_id: confirm_cost_id_result.confirmation_id,
-    };
-
-    const result = await callTool({
-      name: 'create_project',
-      arguments: newProject,
-    });
-
-    expect(result).toEqual({
-      id: expect.stringMatching(/^.+$/),
-      ref: expect.stringMatching(/^.+$/),
-      name: newProject.name,
-      region: newProject.region,
-      organization_id: newProject.organization_id,
-      organization_slug: newProject.organization_id,
-      created_at: expect.stringMatching(
-        /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/
-      ),
-      status: 'UNKNOWN',
-    });
-  });
-
-  test('create project in read-only mode throws an error', async () => {
-    const { callTool } = await setup({ readOnly: true });
-
-    const freeOrg = await createOrganization({
-      name: 'Free Org',
-      plan: 'free',
-      allowed_release_channels: ['ga'],
-    });
-
-    const confirm_cost_id_result = await callTool({
-      name: 'confirm_cost',
-      arguments: {
-        type: 'project',
-        recurrence: 'monthly',
-        amount: 0,
-      },
-    });
-
-    const newProject = {
-      name: 'New Project',
-      region: 'us-east-1',
-      organization_id: freeOrg.id,
-      confirm_cost_id: confirm_cost_id_result.confirmation_id,
-    };
-
-    const result = callTool({
-      name: 'create_project',
-      arguments: newProject,
-    });
-
-    await expect(result).rejects.toThrow(
-      'Cannot create a project in read-only mode.'
-    );
-  });
-
-  test('create project without region fails', async () => {
-    const { callTool } = await setup();
-
-    const freeOrg = await createOrganization({
-      name: 'Free Org',
-      plan: 'free',
-      allowed_release_channels: ['ga'],
-    });
-
-    const confirm_cost_id_result = await callTool({
-      name: 'confirm_cost',
-      arguments: {
-        type: 'project',
-        recurrence: 'monthly',
-        amount: 0,
-      },
-    });
-
-    const newProject = {
-      name: 'New Project',
-      organization_id: freeOrg.id,
-      confirm_cost_id: confirm_cost_id_result.confirmation_id,
-    };
-
-    const createProjectPromise = callTool({
-      name: 'create_project',
-      arguments: newProject,
-    });
-
-    await expect(createProjectPromise).rejects.toThrow();
-  });
-
-  test('create project without cost confirmation fails', async () => {
-    const { callTool } = await setup();
-
-    const org = await createOrganization({
-      name: 'Paid Org',
-      plan: 'pro',
-      allowed_release_channels: ['ga'],
-    });
-
-    const newProject = {
-      name: 'New Project',
-      region: 'us-east-1',
-      organization_id: org.id,
-    };
-
-    const createProjectPromise = callTool({
-      name: 'create_project',
-      arguments: newProject,
-    });
-
-    await expect(createProjectPromise).rejects.toThrow(
-      'User must confirm understanding of costs before creating a project.'
-    );
-  });
-
-  test('pause project', async () => {
-    const { callTool } = await setup();
-
-    const org = await createOrganization({
-      name: 'My Org',
-      plan: 'free',
-      allowed_release_channels: ['ga'],
-    });
-
-    const project = await createProject({
-      name: 'Project 1',
-      region: 'us-east-1',
-      organization_id: org.id,
-    });
-    project.status = 'ACTIVE_HEALTHY';
-
-    await callTool({
-      name: 'pause_project',
-      arguments: {
-        project_id: project.id,
-      },
-    });
-
-    expect(project.status).toEqual('INACTIVE');
-  });
-
-  test('pause project in read-only mode throws an error', async () => {
-    const { callTool } = await setup({ readOnly: true });
-
-    const org = await createOrganization({
-      name: 'My Org',
-      plan: 'free',
-      allowed_release_channels: ['ga'],
-    });
-
-    const project = await createProject({
-      name: 'Project 1',
-      region: 'us-east-1',
-      organization_id: org.id,
-    });
-    project.status = 'ACTIVE_HEALTHY';
-
-    const result = callTool({
-      name: 'pause_project',
-      arguments: {
-        project_id: project.id,
-      },
-    });
-
-    await expect(result).rejects.toThrow(
-      'Cannot pause a project in read-only mode.'
-    );
-  });
-
-  test('restore project', async () => {
-    const { callTool } = await setup();
-
-    const org = await createOrganization({
-      name: 'My Org',
-      plan: 'free',
-      allowed_release_channels: ['ga'],
-    });
-
-    const project = await createProject({
-      name: 'Project 1',
-      region: 'us-east-1',
-      organization_id: org.id,
-    });
-    project.status = 'INACTIVE';
-
-    await callTool({
-      name: 'restore_project',
-      arguments: {
-        project_id: project.id,
-      },
-    });
-
-    expect(project.status).toEqual('ACTIVE_HEALTHY');
-  });
-
-  test('restore project in read-only mode throws an error', async () => {
-    const { callTool } = await setup({ readOnly: true });
-
-    const org = await createOrganization({
-      name: 'My Org',
-      plan: 'free',
-      allowed_release_channels: ['ga'],
-    });
-
-    const project = await createProject({
-      name: 'Project 1',
-      region: 'us-east-1',
-      organization_id: org.id,
-    });
-    project.status = 'INACTIVE';
-
-    const result = callTool({
-      name: 'restore_project',
-      arguments: {
-        project_id: project.id,
-      },
-    });
-
-    await expect(result).rejects.toThrow(
-      'Cannot restore a project in read-only mode.'
-    );
-  });
-
-  test('get project url', async () => {
-    const { callTool } = await setup();
-
-    const org = await createOrganization({
-      name: 'My Org',
-      plan: 'free',
-      allowed_release_channels: ['ga'],
-    });
-
-    const project = await createProject({
-      name: 'Project 1',
-      region: 'us-east-1',
-      organization_id: org.id,
-    });
-    project.status = 'ACTIVE_HEALTHY';
-
-    const result = await callTool({
-      name: 'get_project_url',
-      arguments: {
-        project_id: project.id,
-      },
-    });
-    expect(result).toEqual({ url: `https://${project.id}.supabase.co` });
-  });
-
-  test('get anon or publishable keys', async () => {
-    const { callTool } = await setup();
-    const org = await createOrganization({
-      name: 'My Org',
-      plan: 'free',
-      allowed_release_channels: ['ga'],
-    });
-    const project = await createProject({
-      name: 'Project 1',
-      region: 'us-east-1',
-      organization_id: org.id,
-    });
-    project.status = 'ACTIVE_HEALTHY';
-
-    const result = await callTool({
-      name: 'get_publishable_keys',
-      arguments: {
-        project_id: project.id,
-      },
-    });
-
-    expect(result.keys).toBeInstanceOf(Array);
-    expect(result.keys.length).toBe(2);
-
-    // Check legacy anon key
-    const anonKey = result.keys.find((key: any) => key.name === 'anon');
-    expect(anonKey).toBeDefined();
-    expect(anonKey.api_key).toEqual('dummy-anon-key');
-    expect(anonKey.type).toEqual('legacy');
-    expect(anonKey.id).toEqual('anon-key-id');
-    expect(anonKey.disabled).toBe(true);
-
-    // Check publishable key
-    const publishableKey = result.keys.find(
-      (key: any) => key.type === 'publishable'
-    );
-    expect(publishableKey).toBeDefined();
-    expect(publishableKey.api_key).toEqual('sb_publishable_dummy_key_1');
-    expect(publishableKey.type).toEqual('publishable');
-    expect(publishableKey.description).toEqual('Main publishable key');
-  });
-
-  test('list storage buckets', async () => {
-    const { callTool } = await setup({ features: ['storage'] });
-
-    const org = await createOrganization({
-      name: 'My Org',
-      plan: 'free',
-      allowed_release_channels: ['ga'],
-    });
-
-    const project = await createProject({
-      name: 'Project 1',
-      region: 'us-east-1',
-      organization_id: org.id,
-    });
-    project.status = 'ACTIVE_HEALTHY';
-
-    project.createStorageBucket('bucket1', true);
-    project.createStorageBucket('bucket2', false);
-
-    const result = await callTool({
-      name: 'list_storage_buckets',
-      arguments: {
-        project_id: project.id,
-      },
-    });
-
-    expect(Array.isArray(result.buckets)).toBe(true);
-    expect(result.buckets.length).toBe(2);
-    expect(result.buckets[0]).toEqual(
-      expect.objectContaining({
-        name: 'bucket1',
-        public: true,
-        created_at: expect.any(String),
-        updated_at: expect.any(String),
-      })
-    );
-    expect(result.buckets[1]).toEqual(
-      expect.objectContaining({
-        name: 'bucket2',
-        public: false,
-        created_at: expect.any(String),
-        updated_at: expect.any(String),
-      })
-    );
-  });
-
-  test('get storage config', async () => {
-    const { callTool } = await setup({ features: ['storage'] });
-
-    const org = await createOrganization({
-      name: 'My Org',
-      plan: 'free',
-      allowed_release_channels: ['ga'],
-    });
-
-    const project = await createProject({
-      name: 'Project 1',
-      region: 'us-east-1',
-      organization_id: org.id,
-    });
-    project.status = 'ACTIVE_HEALTHY';
-
-    const result = await callTool({
-      name: 'get_storage_config',
-      arguments: {
-        project_id: project.id,
-      },
-    });
-
-    expect(result).toEqual({
-      fileSizeLimit: expect.any(Number),
-      features: {
-        imageTransformation: { enabled: expect.any(Boolean) },
-        s3Protocol: { enabled: expect.any(Boolean) },
-      },
-    });
-  });
-
-  test('update storage config', async () => {
-    const { callTool } = await setup({ features: ['storage'] });
-
-    const org = await createOrganization({
-      name: 'My Org',
-      plan: 'free',
-      allowed_release_channels: ['ga'],
-    });
-
-    const project = await createProject({
-      name: 'Project 1',
-      region: 'us-east-1',
-      organization_id: org.id,
-    });
-    project.status = 'ACTIVE_HEALTHY';
-
-    const config = {
-      fileSizeLimit: 50,
-      features: {
-        imageTransformation: { enabled: true },
-        s3Protocol: { enabled: false },
-      },
-    };
-
-    const result = await callTool({
-      name: 'update_storage_config',
-      arguments: {
-        project_id: project.id,
-        config,
-      },
-    });
-
-    expect(result).toEqual({ success: true });
-  });
-
-  test('update storage config in read-only mode throws an error', async () => {
-    const { callTool } = await setup({ readOnly: true, features: ['storage'] });
-
-    const org = await createOrganization({
-      name: 'My Org',
-      plan: 'free',
-      allowed_release_channels: ['ga'],
-    });
-
-    const project = await createProject({
-      name: 'Project 1',
-      region: 'us-east-1',
-      organization_id: org.id,
-    });
-    project.status = 'ACTIVE_HEALTHY';
-
-    const config = {
-      fileSizeLimit: 50,
-      features: {
-        imageTransformation: { enabled: true },
-        s3Protocol: { enabled: false },
-      },
-    };
-
-    const result = callTool({
-      name: 'update_storage_config',
-      arguments: {
-        project_id: project.id,
-        config,
-      },
-    });
-
-    await expect(result).rejects.toThrow(
-      'Cannot update storage config in read-only mode.'
-    );
-  });
-
-  test('execute sql', async () => {
-    const { callTool } = await setup();
-
-    const org = await createOrganization({
-      name: 'My Org',
-      plan: 'free',
-      allowed_release_channels: ['ga'],
-    });
-
-    const project = await createProject({
-      name: 'Project 1',
-      region: 'us-east-1',
-      organization_id: org.id,
-    });
-    project.status = 'ACTIVE_HEALTHY';
-
-    const query = 'select 1+1 as sum';
-
-    const result = await callTool({
-      name: 'execute_sql',
-      arguments: {
-        project_id: project.id,
-        query,
-      },
-    });
-
-    expect(result.result).toContain('untrusted user data');
-    expect(result.result).toMatch(
-      /<untrusted-data-\w{8}-\w{4}-\w{4}-\w{4}-\w{12}>/
-    );
-    expect(result.result).toContain(JSON.stringify([{ sum: 2 }]));
-    expect(result.result).toMatch(
-      /<\/untrusted-data-\w{8}-\w{4}-\w{4}-\w{4}-\w{12}>/
-    );
-  });
-
-  test('can run read queries in read-only mode', async () => {
-    const { callTool } = await setup({ readOnly: true });
-
-    const org = await createOrganization({
-      name: 'My Org',
-      plan: 'free',
-      allowed_release_channels: ['ga'],
-    });
-
-    const project = await createProject({
-      name: 'Project 1',
-      region: 'us-east-1',
-      organization_id: org.id,
-    });
-    project.status = 'ACTIVE_HEALTHY';
-
-    const query = 'select 1+1 as sum';
-
-    const result = await callTool({
-      name: 'execute_sql',
-      arguments: {
-        project_id: project.id,
-        query,
-      },
-    });
-
-    expect(result.result).toContain('untrusted user data');
-    expect(result.result).toMatch(
-      /<untrusted-data-\w{8}-\w{4}-\w{4}-\w{4}-\w{12}>/
-    );
-    expect(result.result).toContain(JSON.stringify([{ sum: 2 }]));
-    expect(result.result).toMatch(
-      /<\/untrusted-data-\w{8}-\w{4}-\w{4}-\w{4}-\w{12}>/
-    );
-  });
-
-  test('cannot run write queries in read-only mode', async () => {
-    const { callTool } = await setup({ readOnly: true });
-
-    const org = await createOrganization({
-      name: 'My Org',
-      plan: 'free',
-      allowed_release_channels: ['ga'],
-    });
-
-    const project = await createProject({
-      name: 'Project 1',
-      region: 'us-east-1',
-      organization_id: org.id,
-    });
-    project.status = 'ACTIVE_HEALTHY';
-
-    const query =
-      'create table test (id integer generated always as identity primary key)';
-
-    const resultPromise = callTool({
-      name: 'execute_sql',
-      arguments: {
-        project_id: project.id,
-        query,
-      },
-    });
-
-    await expect(resultPromise).rejects.toThrow(
-      'permission denied for schema public'
-    );
-  });
-
-  test('apply migration, list migrations, check tables', async () => {
-    const { callTool } = await setup();
-
-    const org = await createOrganization({
-      name: 'My Org',
-      plan: 'free',
-      allowed_release_channels: ['ga'],
-    });
-
-    const project = await createProject({
-      name: 'Project 1',
-      region: 'us-east-1',
-      organization_id: org.id,
-    });
-    project.status = 'ACTIVE_HEALTHY';
-
-    const name = 'test_migration';
-    const query =
-      'create table test (id integer generated always as identity primary key)';
-
-    const result = await callTool({
-      name: 'apply_migration',
-      arguments: {
-        project_id: project.id,
-        name,
-        query,
-      },
-    });
-
-    expect(result).toEqual({ success: true });
-
-    const listMigrationsResult = await callTool({
-      name: 'list_migrations',
-      arguments: {
-        project_id: project.id,
-      },
-    });
-
-    expect(listMigrationsResult.migrations).toEqual([
-      {
-        name,
-        version: expect.stringMatching(/^\d{14}$/),
-      },
-    ]);
-
-    const listTablesResult = await callTool({
-      name: 'list_tables',
-      arguments: {
-        project_id: project.id,
-        schemas: ['public'],
-        verbose: true,
-      },
-    });
-
-    expect(listTablesResult.tables).toEqual([
-      {
-        name: 'public.test',
-        rls_enabled: false,
-        rows: 0,
-        columns: [
-          {
-            name: 'id',
-            data_type: 'integer',
-            format: 'int4',
-            options: ['identity', 'updatable'],
-            identity_generation: 'ALWAYS',
-          },
-        ],
-        primary_keys: ['id'],
-      },
-    ]);
-    expect(listTablesResult.advisory).toEqual(
-      expect.objectContaining({ id: 'rls_disabled' })
-    );
-  });
-
-  test('list_tables returns compact summary by default', async () => {
-    const { callTool } = await setup();
-
-    const org = await createOrganization({
-      name: 'My Org',
-      plan: 'free',
-      allowed_release_channels: ['ga'],
-    });
-
-    const project = await createProject({
-      name: 'Project 1',
-      region: 'us-east-1',
-      organization_id: org.id,
-    });
-    project.status = 'ACTIVE_HEALTHY';
-
-    await project.db.exec(
-      'create table test (id integer generated always as identity primary key)'
-    );
-
-    const result = await callTool({
-      name: 'list_tables',
-      arguments: {
-        project_id: project.id,
-        schemas: ['public'],
-      },
-    });
-
-    expect(result).toEqual({
-      tables: [
-        {
-          name: 'public.test',
-          rls_enabled: false,
-          rows: 0,
-        },
-      ],
-      advisory: {
-        id: 'rls_disabled',
-        priority: 1,
-        level: 'critical',
-        title: 'Row Level Security is disabled',
-        message: expect.stringContaining('public.test'),
-        remediation_sql: 'ALTER TABLE public.test ENABLE ROW LEVEL SECURITY;',
-        doc_url: expect.stringContaining('row-level-security'),
-      },
-    });
-  });
-
-  test('list_tables returns full details when verbose is true', async () => {
-    const { callTool } = await setup();
-
-    const org = await createOrganization({
-      name: 'My Org',
-      plan: 'free',
-      allowed_release_channels: ['ga'],
-    });
-
-    const project = await createProject({
-      name: 'Project 1',
-      region: 'us-east-1',
-      organization_id: org.id,
-    });
-    project.status = 'ACTIVE_HEALTHY';
-
-    await project.db.exec(`
-      create table users (id integer generated always as identity primary key);
-      create table orders (
-        id integer generated always as identity primary key,
-        user_id integer references users(id)
-      );
-    `);
-
-    const result = await callTool({
-      name: 'list_tables',
-      arguments: {
-        project_id: project.id,
-        schemas: ['public'],
-        verbose: true,
-      },
-    });
-
-    // Verbose mode should include columns, primary_keys, and foreign_key_constraints
-    const ordersTable = result.tables.find(
-      (t: { name: string }) => t.name === 'public.orders'
-    );
-    expect(ordersTable).toEqual(
-      expect.objectContaining({
-        columns: expect.arrayContaining([
-          expect.objectContaining({ name: 'id' }),
-          expect.objectContaining({ name: 'user_id' }),
-        ]),
-        primary_keys: ['id'],
-        foreign_key_constraints: [
-          expect.objectContaining({
-            source: 'public.orders.user_id',
-            target: 'public.users.id',
-          }),
-        ],
-      })
-    );
-  });
-
-  test('list_tables omits advisory when all tables have RLS enabled', async () => {
-    const { callTool } = await setup();
-
-    const org = await createOrganization({
-      name: 'My Org',
-      plan: 'free',
-      allowed_release_channels: ['ga'],
-    });
-
-    const project = await createProject({
-      name: 'Project 1',
-      region: 'us-east-1',
-      organization_id: org.id,
-    });
-    project.status = 'ACTIVE_HEALTHY';
-
-    await project.db.exec(`
-      create table test (id serial primary key);
-      alter table test enable row level security;
-    `);
-
-    const result = await callTool({
-      name: 'list_tables',
-      arguments: {
-        project_id: project.id,
-        schemas: ['public'],
-      },
-    });
-
-    expect(result.tables[0].rls_enabled).toBe(true);
-    expect(result.advisory).toBeUndefined();
-  });
-
-  test('cannot apply migration in read-only mode', async () => {
-    const { callTool } = await setup({ readOnly: true });
-
-    const org = await createOrganization({
-      name: 'My Org',
-      plan: 'free',
-      allowed_release_channels: ['ga'],
-    });
-
-    const project = await createProject({
-      name: 'Project 1',
-      region: 'us-east-1',
-      organization_id: org.id,
-    });
-    project.status = 'ACTIVE_HEALTHY';
-
-    const name = 'test-migration';
-    const query =
-      'create table test (id integer generated always as identity primary key)';
-
-    const resultPromise = callTool({
-      name: 'apply_migration',
-      arguments: {
-        project_id: project.id,
-        name,
-        query,
-      },
-    });
-
-    await expect(resultPromise).rejects.toThrow(
-      'Cannot apply migration in read-only mode.'
-    );
-  });
-
-  test('list tables only under a specific schema', async () => {
-    const { callTool } = await setup();
-
-    const org = await createOrganization({
-      name: 'My Org',
-      plan: 'free',
-      allowed_release_channels: ['ga'],
-    });
-
-    const project = await createProject({
-      name: 'Project 1',
-      region: 'us-east-1',
-      organization_id: org.id,
-    });
-    project.status = 'ACTIVE_HEALTHY';
-
-    await project.db.exec('create schema test;');
-    await project.db.exec(
-      'create table public.test_1 (id serial primary key);'
-    );
-    await project.db.exec('create table test.test_2 (id serial primary key);');
-
-    const result = await callTool({
-      name: 'list_tables',
-      arguments: {
-        project_id: project.id,
-        schemas: ['test'],
-      },
-    });
-
-    expect(result.tables).toEqual(
-      expect.arrayContaining([expect.objectContaining({ name: 'test.test_2' })])
-    );
-    expect(result.tables).not.toEqual(
-      expect.arrayContaining([expect.objectContaining({ name: 'test.test_1' })])
-    );
-  });
-
-  test('listing all tables excludes system schemas', async () => {
-    const { callTool } = await setup();
-
-    const org = await createOrganization({
-      name: 'My Org',
-      plan: 'free',
-      allowed_release_channels: ['ga'],
-    });
-
-    const project = await createProject({
-      name: 'Project 1',
-      region: 'us-east-1',
-      organization_id: org.id,
-    });
-    project.status = 'ACTIVE_HEALTHY';
-
-    const result = await callTool({
-      name: 'list_tables',
-      arguments: {
-        project_id: project.id,
-      },
-    });
-
-    expect(result).not.toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({ schema: 'pg_catalog' }),
-      ])
-    );
-
-    expect(result).not.toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({ schema: 'information_schema' }),
-      ])
-    );
-
-    expect(result).not.toEqual(
-      expect.arrayContaining([expect.objectContaining({ schema: 'pg_toast' })])
-    );
-  });
-
-  test('list_tables is not vulnerable to SQL injection via schemas parameter', async () => {
-    const { callTool } = await setup();
-
-    const org = await createOrganization({
-      name: 'SQLi Org',
-      plan: 'free',
-      allowed_release_channels: ['ga'],
-    });
-
-    const project = await createProject({
-      name: 'SQLi Project',
-      region: 'us-east-1',
-      organization_id: org.id,
-    });
-    project.status = 'ACTIVE_HEALTHY';
-
-    // Attempt SQL injection via schemas parameter using payload from HackerOne report
-    // This payload attempts to break out of the string and inject a division by zero expression
-    // Reference: https://linear.app/supabase/issue/AI-139
-    const maliciousSchema = "public') OR (SELECT 1)=1/0--";
-
-    // With proper parameterization, this should NOT throw "division by zero" error
-    // The literal schema name doesn't exist, so it should return empty array
-    // WITHOUT parameterization, this would throw: "division by zero" error
-    const maliciousResult = await callTool({
-      name: 'list_tables',
-      arguments: {
-        project_id: project.id,
-        schemas: [maliciousSchema],
-      },
-    });
-
-    // Should return empty array without errors, proving the SQL injection was prevented
-    expect(maliciousResult.tables).toEqual([]);
-  });
-
-  test('list extensions', async () => {
-    const { callTool } = await setup();
-
-    const org = await createOrganization({
-      name: 'My Org',
-      plan: 'free',
-      allowed_release_channels: ['ga'],
-    });
-
-    const project = await createProject({
-      name: 'Project 1',
-      region: 'us-east-1',
-      organization_id: org.id,
-    });
-    project.status = 'ACTIVE_HEALTHY';
-
-    const result = await callTool({
-      name: 'list_extensions',
-      arguments: {
-        project_id: project.id,
-      },
-    });
-
-    expect(result.extensions).toMatchInlineSnapshot(`
-      [
-        {
-          "comment": "PL/pgSQL procedural language",
-          "default_version": "1.0",
-          "installed_version": "1.0",
-          "name": "plpgsql",
-          "schema": "pg_catalog",
-        },
-      ]
-    `);
-  });
-
   test('invalid access token', async () => {
     const { callTool } = await setup({ accessToken: 'bad-token' });
 
@@ -1341,1560 +44,6 @@ describe('tools', () => {
     });
 
     await expect(listOrganizationsPromise).rejects.toThrow('Unauthorized.');
-  });
-
-  test('invalid sql for apply_migration', async () => {
-    const { callTool } = await setup();
-
-    const org = await createOrganization({
-      name: 'My Org',
-      plan: 'free',
-      allowed_release_channels: ['ga'],
-    });
-
-    const project = await createProject({
-      name: 'Project 1',
-      region: 'us-east-1',
-      organization_id: org.id,
-    });
-    project.status = 'ACTIVE_HEALTHY';
-
-    const name = 'test-migration';
-    const query = 'invalid sql';
-
-    const applyMigrationPromise = callTool({
-      name: 'apply_migration',
-      arguments: {
-        project_id: project.id,
-        name,
-        query,
-      },
-    });
-
-    await expect(applyMigrationPromise).rejects.toThrow(
-      'syntax error at or near "invalid"'
-    );
-  });
-
-  test('invalid sql for execute_sql', async () => {
-    const { callTool } = await setup();
-
-    const org = await createOrganization({
-      name: 'My Org',
-      plan: 'free',
-      allowed_release_channels: ['ga'],
-    });
-
-    const project = await createProject({
-      name: 'Project 1',
-      region: 'us-east-1',
-      organization_id: org.id,
-    });
-    project.status = 'ACTIVE_HEALTHY';
-
-    const query = 'invalid sql';
-
-    const executeSqlPromise = callTool({
-      name: 'execute_sql',
-      arguments: {
-        project_id: project.id,
-        query,
-      },
-    });
-
-    await expect(executeSqlPromise).rejects.toThrow(
-      'syntax error at or near "invalid"'
-    );
-  });
-
-  test('get logs for each service type', async () => {
-    const { callTool } = await setup();
-
-    const org = await createOrganization({
-      name: 'My Org',
-      plan: 'free',
-      allowed_release_channels: ['ga'],
-    });
-
-    const project = await createProject({
-      name: 'Project 1',
-      region: 'us-east-1',
-      organization_id: org.id,
-    });
-    project.status = 'ACTIVE_HEALTHY';
-
-    const services = [
-      'api',
-      'branch-action',
-      'postgres',
-      'edge-function',
-      'auth',
-      'storage',
-      'realtime',
-    ] as const;
-
-    for (const service of services) {
-      const { result } = await callTool({
-        name: 'get_logs',
-        arguments: {
-          project_id: project.id,
-          service,
-        },
-      });
-
-      expect(result).toEqual([]);
-    }
-  });
-
-  test('get security advisors', async () => {
-    const { callTool } = await setup();
-
-    const org = await createOrganization({
-      name: 'My Org',
-      plan: 'free',
-      allowed_release_channels: ['ga'],
-    });
-
-    const project = await createProject({
-      name: 'Project 1',
-      region: 'us-east-1',
-      organization_id: org.id,
-    });
-    project.status = 'ACTIVE_HEALTHY';
-
-    const { result } = await callTool({
-      name: 'get_advisors',
-      arguments: {
-        project_id: project.id,
-        type: 'security',
-      },
-    });
-
-    expect(result).toEqual({ lints: [] });
-  });
-
-  test('get performance advisors', async () => {
-    const { callTool } = await setup();
-
-    const org = await createOrganization({
-      name: 'My Org',
-      plan: 'free',
-      allowed_release_channels: ['ga'],
-    });
-
-    const project = await createProject({
-      name: 'Project 1',
-      region: 'us-east-1',
-      organization_id: org.id,
-    });
-    project.status = 'ACTIVE_HEALTHY';
-
-    const { result } = await callTool({
-      name: 'get_advisors',
-      arguments: {
-        project_id: project.id,
-        type: 'performance',
-      },
-    });
-
-    expect(result).toEqual({ lints: [] });
-  });
-
-  test('get logs for invalid service type', async () => {
-    const { callTool } = await setup();
-
-    const org = await createOrganization({
-      name: 'My Org',
-      plan: 'free',
-      allowed_release_channels: ['ga'],
-    });
-
-    const project = await createProject({
-      name: 'Project 1',
-      region: 'us-east-1',
-      organization_id: org.id,
-    });
-    project.status = 'ACTIVE_HEALTHY';
-
-    const invalidService = 'invalid-service';
-    const getLogsPromise = callTool({
-      name: 'get_logs',
-      arguments: {
-        project_id: project.id,
-        service: invalidService,
-      },
-    });
-    await expect(getLogsPromise).rejects.toThrow('Invalid option');
-  });
-
-  test('list edge functions', async () => {
-    const { callTool } = await setup();
-
-    const org = await createOrganization({
-      name: 'My Org',
-      plan: 'free',
-      allowed_release_channels: ['ga'],
-    });
-
-    const project = await createProject({
-      name: 'Project 1',
-      region: 'us-east-1',
-      organization_id: org.id,
-    });
-    project.status = 'ACTIVE_HEALTHY';
-
-    const indexContent = codeBlock`
-      Deno.serve(async (req: Request) => {
-        return new Response('Hello world!', { headers: { 'Content-Type': 'text/plain' } })
-      });
-    `;
-
-    const edgeFunction = await project.deployEdgeFunction(
-      {
-        name: 'hello-world',
-        entrypoint_path: 'index.ts',
-      },
-      [
-        new File([indexContent], 'index.ts', {
-          type: 'application/typescript',
-        }),
-      ]
-    );
-
-    const result = await callTool({
-      name: 'list_edge_functions',
-      arguments: {
-        project_id: project.id,
-      },
-    });
-
-    expect(result.functions).toEqual([
-      {
-        id: edgeFunction.id,
-        slug: edgeFunction.slug,
-        version: edgeFunction.version,
-        name: edgeFunction.name,
-        status: edgeFunction.status,
-        entrypoint_path: 'index.ts',
-        import_map: false,
-        verify_jwt: true,
-        created_at: expect.any(Number),
-        updated_at: expect.any(Number),
-      },
-    ]);
-  });
-
-  test('get edge function', async () => {
-    const { callTool } = await setup();
-
-    const org = await createOrganization({
-      name: 'My Org',
-      plan: 'free',
-      allowed_release_channels: ['ga'],
-    });
-
-    const project = await createProject({
-      name: 'Project 1',
-      region: 'us-east-1',
-      organization_id: org.id,
-    });
-    project.status = 'ACTIVE_HEALTHY';
-
-    const indexContent = codeBlock`
-      Deno.serve(async (req: Request) => {
-        return new Response('Hello world!', { headers: { 'Content-Type': 'text/plain' } })
-      });
-    `;
-
-    const edgeFunction = await project.deployEdgeFunction(
-      {
-        name: 'hello-world',
-        entrypoint_path: 'index.ts',
-      },
-      [
-        new File([indexContent], 'index.ts', {
-          type: 'application/typescript',
-        }),
-      ]
-    );
-
-    const result = await callTool({
-      name: 'get_edge_function',
-      arguments: {
-        project_id: project.id,
-        function_slug: edgeFunction.slug,
-      },
-    });
-
-    expect(result).toEqual({
-      id: edgeFunction.id,
-      slug: edgeFunction.slug,
-      version: edgeFunction.version,
-      name: edgeFunction.name,
-      status: edgeFunction.status,
-      entrypoint_path: 'index.ts',
-      import_map: false,
-      verify_jwt: true,
-      created_at: expect.any(Number),
-      updated_at: expect.any(Number),
-      files: [
-        {
-          name: 'index.ts',
-          content: indexContent,
-        },
-      ],
-    });
-  });
-
-  test('deploy new edge function', async () => {
-    const { callTool } = await setup();
-
-    const org = await createOrganization({
-      name: 'My Org',
-      plan: 'free',
-      allowed_release_channels: ['ga'],
-    });
-
-    const project = await createProject({
-      name: 'Project 1',
-      region: 'us-east-1',
-      organization_id: org.id,
-    });
-    project.status = 'ACTIVE_HEALTHY';
-
-    const functionName = 'hello-world';
-    const functionCode = 'console.log("Hello, world!");';
-
-    const result = await callTool({
-      name: 'deploy_edge_function',
-      arguments: {
-        project_id: project.id,
-        name: functionName,
-        files: [
-          {
-            name: 'index.ts',
-            content: functionCode,
-          },
-        ],
-      },
-    });
-
-    expect(result).toEqual({
-      id: expect.stringMatching(/^.+$/),
-      slug: functionName,
-      version: 1,
-      name: functionName,
-      status: 'ACTIVE',
-      entrypoint_path: expect.stringMatching(/index\.ts$/),
-      import_map: false,
-      verify_jwt: true,
-      created_at: expect.any(Number),
-      updated_at: expect.any(Number),
-    });
-  });
-
-  test('deploy edge function in read-only mode throws an error', async () => {
-    const { callTool } = await setup({ readOnly: true });
-
-    const org = await createOrganization({
-      name: 'test-org',
-      plan: 'free',
-      allowed_release_channels: ['ga'],
-    });
-
-    const project = await createProject({
-      name: 'test-app',
-      region: 'us-east-1',
-      organization_id: org.id,
-    });
-    project.status = 'ACTIVE_HEALTHY';
-
-    const functionName = 'hello-world';
-    const functionCode = 'console.log("Hello, world!");';
-
-    const result = callTool({
-      name: 'deploy_edge_function',
-      arguments: {
-        project_id: project.id,
-        name: functionName,
-        files: [
-          {
-            name: 'index.ts',
-            content: functionCode,
-          },
-        ],
-      },
-    });
-
-    await expect(result).rejects.toThrow(
-      'Cannot deploy an edge function in read-only mode.'
-    );
-  });
-
-  test('deploy edge function validates slug format', async () => {
-    const { callTool } = await setup();
-
-    const org = await createOrganization({
-      name: 'test-org',
-      plan: 'free',
-      allowed_release_channels: ['ga'],
-    });
-
-    const project = await createProject({
-      name: 'test-app',
-      region: 'us-east-1',
-      organization_id: org.id,
-    });
-    project.status = 'ACTIVE_HEALTHY';
-
-    const functionInvalidSlugs = [
-      // Leading character violations
-      '[DEPRECATED] hello-world', // leading bracket
-      '_hello-world', // leading underscore
-      '-hello-world', // leading hyphen
-      '0hello-world', // leading digit
-      '#hello-world', // leading special char
-      '.hello-world', // leading dot
-
-      // Trailing character violations
-      'hello-world ', // trailing space
-      'hello-world.', // trailing dot
-      'hello-world#', // trailing hash
-      'hello-world!', // trailing exclamation
-      'hello-world@', // trailing at sign
-      'hello-world[', // trailing bracket
-
-      // Whitespace
-      'hello world', // space
-      'hello\tworld', // tab
-      'hello\nworld', // newline
-      ' hello-world', // leading space
-
-      // Special characters in body
-      'hello.world', // dot
-      'hello@world', // at sign
-      'hello/world', // slash
-      'hello\\world', // backslash
-      'hello$world', // dollar sign
-      'hello!world', // exclamation
-
-      // Edge cases
-      '', // empty string
-      ' ', // only space
-      '-', // only hyphen
-      '_', // only underscore
-    ];
-
-    const functionCode = 'console.log("Hello, world!");';
-
-    functionInvalidSlugs
-      .map((slug) =>
-        callTool({
-          name: 'deploy_edge_function',
-          arguments: {
-            project_id: project.id,
-            name: slug,
-            files: [
-              {
-                name: 'index.ts',
-                content: functionCode,
-              },
-            ],
-          },
-        })
-      )
-      .forEach(async (result) => {
-        await expect(result).rejects.toThrow(
-          'Invalid string: must match pattern'
-        );
-      });
-  });
-
-  test('deploy new version of existing edge function', async () => {
-    const { callTool } = await setup();
-    const org = await createOrganization({
-      name: 'My Org',
-      plan: 'free',
-      allowed_release_channels: ['ga'],
-    });
-
-    const project = await createProject({
-      name: 'Project 1',
-      region: 'us-east-1',
-      organization_id: org.id,
-    });
-    project.status = 'ACTIVE_HEALTHY';
-
-    const functionName = 'hello-world';
-
-    const edgeFunction = await project.deployEdgeFunction(
-      {
-        name: functionName,
-        entrypoint_path: 'index.ts',
-      },
-      [
-        new File(['console.log("Hello, world!");'], 'index.ts', {
-          type: 'application/typescript',
-        }),
-      ]
-    );
-
-    expect(edgeFunction.version).toEqual(1);
-
-    const originalCreatedAt = edgeFunction.created_at.getTime();
-    const originalUpdatedAt = edgeFunction.updated_at.getTime();
-
-    const result = await callTool({
-      name: 'deploy_edge_function',
-      arguments: {
-        project_id: project.id,
-        name: functionName,
-        files: [
-          {
-            name: 'index.ts',
-            content: 'console.log("Hello, world! v2");',
-          },
-        ],
-      },
-    });
-
-    expect(result).toEqual({
-      id: edgeFunction.id,
-      slug: functionName,
-      version: 2,
-      name: functionName,
-      status: 'ACTIVE',
-      entrypoint_path: expect.stringMatching(/index\.ts$/),
-      import_map: false,
-      verify_jwt: true,
-      created_at: expect.any(Number),
-      updated_at: expect.any(Number),
-    });
-
-    expect(result.created_at).toEqual(originalCreatedAt);
-    expect(result.updated_at).toBeGreaterThan(originalUpdatedAt);
-  });
-
-  test('custom edge function import map', async () => {
-    const { callTool } = await setup();
-
-    const org = await createOrganization({
-      name: 'My Org',
-      plan: 'free',
-      allowed_release_channels: ['ga'],
-    });
-
-    const project = await createProject({
-      name: 'Project 1',
-      region: 'us-east-1',
-      organization_id: org.id,
-    });
-
-    const functionName = 'hello-world';
-    const functionCode = 'console.log("Hello, world!");';
-
-    const result = await callTool({
-      name: 'deploy_edge_function',
-      arguments: {
-        project_id: project.id,
-        name: functionName,
-        import_map_path: 'custom-map.json',
-        files: [
-          {
-            name: 'index.ts',
-            content: functionCode,
-          },
-          {
-            name: 'custom-map.json',
-            content: '{}',
-          },
-        ],
-      },
-    });
-
-    expect(result.import_map).toBe(true);
-    expect(result.import_map_path).toMatch(/custom-map\.json$/);
-  });
-
-  test('default edge function import map to deno.json', async () => {
-    const { callTool } = await setup();
-
-    const org = await createOrganization({
-      name: 'My Org',
-      plan: 'free',
-      allowed_release_channels: ['ga'],
-    });
-
-    const project = await createProject({
-      name: 'Project 1',
-      region: 'us-east-1',
-      organization_id: org.id,
-    });
-
-    const functionName = 'hello-world';
-    const functionCode = 'console.log("Hello, world!");';
-
-    const result = await callTool({
-      name: 'deploy_edge_function',
-      arguments: {
-        project_id: project.id,
-        name: functionName,
-        files: [
-          {
-            name: 'index.ts',
-            content: functionCode,
-          },
-          {
-            name: 'deno.json',
-            content: '{}',
-          },
-        ],
-      },
-    });
-
-    expect(result.import_map).toBe(true);
-    expect(result.import_map_path).toMatch(/deno\.json$/);
-  });
-
-  test('default edge function import map to import_map.json', async () => {
-    const { callTool } = await setup();
-
-    const org = await createOrganization({
-      name: 'My Org',
-      plan: 'free',
-      allowed_release_channels: ['ga'],
-    });
-
-    const project = await createProject({
-      name: 'Project 1',
-      region: 'us-east-1',
-      organization_id: org.id,
-    });
-
-    const functionName = 'hello-world';
-    const functionCode = 'console.log("Hello, world!");';
-
-    const result = await callTool({
-      name: 'deploy_edge_function',
-      arguments: {
-        project_id: project.id,
-        name: functionName,
-        files: [
-          {
-            name: 'index.ts',
-            content: functionCode,
-          },
-          {
-            name: 'import_map.json',
-            content: '{}',
-          },
-        ],
-      },
-    });
-
-    expect(result.import_map).toBe(true);
-    expect(result.import_map_path).toMatch(/import_map\.json$/);
-  });
-
-  test('updating edge function with missing import_map_path defaults to previous value', async () => {
-    const { callTool } = await setup();
-    const org = await createOrganization({
-      name: 'My Org',
-      plan: 'free',
-      allowed_release_channels: ['ga'],
-    });
-
-    const project = await createProject({
-      name: 'Project 1',
-      region: 'us-east-1',
-      organization_id: org.id,
-    });
-    project.status = 'ACTIVE_HEALTHY';
-
-    const functionName = 'hello-world';
-
-    const edgeFunction = await project.deployEdgeFunction(
-      {
-        name: functionName,
-        entrypoint_path: 'index.ts',
-        import_map_path: 'custom-map.json',
-      },
-      [
-        new File(['console.log("Hello, world!");'], 'index.ts', {
-          type: 'application/typescript',
-        }),
-        new File(['{}'], 'custom-map.json', {
-          type: 'application/json',
-        }),
-      ]
-    );
-
-    const result = await callTool({
-      name: 'deploy_edge_function',
-      arguments: {
-        project_id: project.id,
-        name: functionName,
-        files: [
-          {
-            name: 'index.ts',
-            content: 'console.log("Hello, world! v2");',
-          },
-          {
-            name: 'custom-map.json',
-            content: '{}',
-          },
-        ],
-      },
-    });
-
-    expect(result.import_map).toBe(true);
-    expect(result.import_map_path).toMatch(/custom-map\.json$/);
-  });
-
-  test('deploy edge function with verify_jwt disabled', async () => {
-    const { callTool } = await setup();
-
-    const org = await createOrganization({
-      name: 'My Org',
-      plan: 'free',
-      allowed_release_channels: ['ga'],
-    });
-
-    const project = await createProject({
-      name: 'Project 1',
-      region: 'us-east-1',
-      organization_id: org.id,
-    });
-    project.status = 'ACTIVE_HEALTHY';
-
-    const functionName = 'webhook-handler';
-    const functionCode = 'console.log("Webhook handler");';
-
-    const result = await callTool({
-      name: 'deploy_edge_function',
-      arguments: {
-        project_id: project.id,
-        name: functionName,
-        verify_jwt: false,
-        files: [
-          {
-            name: 'index.ts',
-            content: functionCode,
-          },
-        ],
-      },
-    });
-
-    expect(result).toEqual({
-      id: expect.stringMatching(/^.+$/),
-      slug: functionName,
-      version: 1,
-      name: functionName,
-      status: 'ACTIVE',
-      entrypoint_path: expect.stringMatching(/index\.ts$/),
-      import_map: false,
-      verify_jwt: false,
-      created_at: expect.any(Number),
-      updated_at: expect.any(Number),
-    });
-  });
-
-  test('deploy edge function with verify_jwt enabled (default)', async () => {
-    const { callTool } = await setup();
-
-    const org = await createOrganization({
-      name: 'My Org',
-      plan: 'free',
-      allowed_release_channels: ['ga'],
-    });
-
-    const project = await createProject({
-      name: 'Project 1',
-      region: 'us-east-1',
-      organization_id: org.id,
-    });
-    project.status = 'ACTIVE_HEALTHY';
-
-    const functionName = 'authenticated-function';
-    const functionCode = 'console.log("Authenticated function");';
-
-    const result = await callTool({
-      name: 'deploy_edge_function',
-      arguments: {
-        project_id: project.id,
-        name: functionName,
-        files: [
-          {
-            name: 'index.ts',
-            content: functionCode,
-          },
-        ],
-      },
-    });
-
-    expect(result.verify_jwt).toBe(true);
-  });
-
-  test('update edge function verify_jwt from true to false', async () => {
-    const { callTool } = await setup();
-    const org = await createOrganization({
-      name: 'My Org',
-      plan: 'free',
-      allowed_release_channels: ['ga'],
-    });
-
-    const project = await createProject({
-      name: 'Project 1',
-      region: 'us-east-1',
-      organization_id: org.id,
-    });
-    project.status = 'ACTIVE_HEALTHY';
-
-    const functionName = 'my-function';
-
-    // First deploy with verify_jwt: true (default)
-    const edgeFunction = await project.deployEdgeFunction(
-      {
-        name: functionName,
-        entrypoint_path: 'index.ts',
-        verify_jwt: true,
-      },
-      [
-        new File(['console.log("v1");'], 'index.ts', {
-          type: 'application/typescript',
-        }),
-      ]
-    );
-
-    expect(edgeFunction.verify_jwt).toBe(true);
-
-    // Update with verify_jwt: false
-    const result = await callTool({
-      name: 'deploy_edge_function',
-      arguments: {
-        project_id: project.id,
-        name: functionName,
-        verify_jwt: false,
-        files: [
-          {
-            name: 'index.ts',
-            content: 'console.log("v2");',
-          },
-        ],
-      },
-    });
-
-    expect(result.verify_jwt).toBe(false);
-    expect(result.version).toBe(2);
-  });
-
-  test('create branch', async () => {
-    const { callTool } = await setup({
-      features: ['account', 'branching'],
-    });
-
-    const org = await createOrganization({
-      name: 'My Org',
-      plan: 'free',
-      allowed_release_channels: ['ga'],
-    });
-
-    const project = await createProject({
-      name: 'Project 1',
-      region: 'us-east-1',
-      organization_id: org.id,
-    });
-    project.status = 'ACTIVE_HEALTHY';
-
-    const confirm_cost_id_result = await callTool({
-      name: 'confirm_cost',
-      arguments: {
-        type: 'branch',
-        recurrence: 'hourly',
-        amount: BRANCH_COST_HOURLY,
-      },
-    });
-
-    const branchName = 'test-branch';
-    const result = await callTool({
-      name: 'create_branch',
-      arguments: {
-        project_id: project.id,
-        name: branchName,
-        confirm_cost_id: confirm_cost_id_result.confirmation_id,
-      },
-    });
-
-    expect(result).toEqual({
-      id: expect.stringMatching(/^.+$/),
-      name: branchName,
-      project_ref: expect.stringMatching(/^.+$/),
-      parent_project_ref: project.id,
-      is_default: false,
-      persistent: false,
-      with_data: false,
-      status: 'CREATING_PROJECT',
-      created_at: expect.stringMatching(
-        /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/
-      ),
-      updated_at: expect.stringMatching(
-        /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/
-      ),
-    });
-  });
-
-  test('create branch in read-only mode throws an error', async () => {
-    const { callTool } = await setup({
-      readOnly: true,
-      features: ['account', 'branching'],
-    });
-
-    const org = await createOrganization({
-      name: 'My Org',
-      plan: 'free',
-      allowed_release_channels: ['ga'],
-    });
-
-    const project = await createProject({
-      name: 'Project 1',
-      region: 'us-east-1',
-      organization_id: org.id,
-    });
-    project.status = 'ACTIVE_HEALTHY';
-
-    const confirm_cost_id_result = await callTool({
-      name: 'confirm_cost',
-      arguments: {
-        type: 'branch',
-        recurrence: 'hourly',
-        amount: BRANCH_COST_HOURLY,
-      },
-    });
-
-    const branchName = 'test-branch';
-    const result = callTool({
-      name: 'create_branch',
-      arguments: {
-        project_id: project.id,
-        name: branchName,
-        confirm_cost_id: confirm_cost_id_result.confirmation_id,
-      },
-    });
-
-    await expect(result).rejects.toThrow(
-      'Cannot create a branch in read-only mode.'
-    );
-  });
-
-  test('create branch without cost confirmation fails', async () => {
-    const { callTool } = await setup({ features: ['branching'] });
-
-    const org = await createOrganization({
-      name: 'Paid Org',
-      plan: 'pro',
-      allowed_release_channels: ['ga'],
-    });
-
-    const project = await createProject({
-      name: 'Project 1',
-      region: 'us-east-1',
-      organization_id: org.id,
-    });
-    project.status = 'ACTIVE_HEALTHY';
-
-    const branchName = 'test-branch';
-    const createBranchPromise = callTool({
-      name: 'create_branch',
-      arguments: {
-        project_id: project.id,
-        name: branchName,
-      },
-    });
-
-    await expect(createBranchPromise).rejects.toThrow(
-      'User must confirm understanding of costs before creating a branch.'
-    );
-  });
-
-  test('delete branch', async () => {
-    const { callTool } = await setup({
-      features: ['account', 'branching'],
-    });
-
-    const org = await createOrganization({
-      name: 'My Org',
-      plan: 'free',
-      allowed_release_channels: ['ga'],
-    });
-
-    const project = await createProject({
-      name: 'Project 1',
-      region: 'us-east-1',
-      organization_id: org.id,
-    });
-    project.status = 'ACTIVE_HEALTHY';
-
-    const confirm_cost_id_result = await callTool({
-      name: 'confirm_cost',
-      arguments: {
-        type: 'branch',
-        recurrence: 'hourly',
-        amount: BRANCH_COST_HOURLY,
-      },
-    });
-
-    const branch = await callTool({
-      name: 'create_branch',
-      arguments: {
-        project_id: project.id,
-        name: 'test-branch',
-        confirm_cost_id: confirm_cost_id_result.confirmation_id,
-      },
-    });
-
-    const listBranchesResult = await callTool({
-      name: 'list_branches',
-      arguments: {
-        project_id: project.id,
-      },
-    });
-
-    expect(listBranchesResult.branches).toContainEqual(
-      expect.objectContaining({ id: branch.id })
-    );
-    expect(listBranchesResult.branches).toHaveLength(2);
-
-    await callTool({
-      name: 'delete_branch',
-      arguments: {
-        branch_id: branch.id,
-      },
-    });
-
-    const listBranchesResultAfterDelete = await callTool({
-      name: 'list_branches',
-      arguments: {
-        project_id: project.id,
-      },
-    });
-
-    expect(listBranchesResultAfterDelete.branches).not.toContainEqual(
-      expect.objectContaining({ id: branch.id })
-    );
-    expect(listBranchesResultAfterDelete.branches).toHaveLength(1);
-
-    const mainBranch = listBranchesResultAfterDelete.branches.at(-1);
-
-    const deleteBranchPromise = callTool({
-      name: 'delete_branch',
-      arguments: {
-        branch_id: mainBranch.id,
-      },
-    });
-
-    await expect(deleteBranchPromise).rejects.toThrow(
-      'Cannot delete the default branch.'
-    );
-  });
-
-  test('delete branch in read-only mode throws an error', async () => {
-    const { callTool } = await setup({
-      readOnly: true,
-      features: ['account', 'branching'],
-    });
-
-    const org = await createOrganization({
-      name: 'My Org',
-      plan: 'free',
-      allowed_release_channels: ['ga'],
-    });
-
-    const project = await createProject({
-      name: 'Project 1',
-      region: 'us-east-1',
-      organization_id: org.id,
-    });
-    project.status = 'ACTIVE_HEALTHY';
-
-    const branch = await createBranch({
-      name: 'test-branch',
-      parent_project_ref: project.id,
-    });
-
-    const listBranchesResult = await callTool({
-      name: 'list_branches',
-      arguments: {
-        project_id: project.id,
-      },
-    });
-
-    expect(listBranchesResult.branches).toHaveLength(1);
-    expect(listBranchesResult.branches).toContainEqual(
-      expect.objectContaining({ id: branch.id })
-    );
-
-    const result = callTool({
-      name: 'delete_branch',
-      arguments: {
-        branch_id: branch.id,
-      },
-    });
-
-    await expect(result).rejects.toThrow(
-      'Cannot delete a branch in read-only mode.'
-    );
-  });
-
-  test('list branches', async () => {
-    const { callTool } = await setup({ features: ['branching'] });
-
-    const org = await createOrganization({
-      name: 'My Org',
-      plan: 'free',
-      allowed_release_channels: ['ga'],
-    });
-
-    const project = await createProject({
-      name: 'Project 1',
-      region: 'us-east-1',
-      organization_id: org.id,
-    });
-    project.status = 'ACTIVE_HEALTHY';
-
-    const result = await callTool({
-      name: 'list_branches',
-      arguments: {
-        project_id: project.id,
-      },
-    });
-
-    expect(result.branches).toStrictEqual([]);
-  });
-
-  test('merge branch', async () => {
-    const { callTool } = await setup({
-      features: ['account', 'branching', 'database'],
-    });
-
-    const org = await createOrganization({
-      name: 'My Org',
-      plan: 'free',
-      allowed_release_channels: ['ga'],
-    });
-
-    const project = await createProject({
-      name: 'Project 1',
-      region: 'us-east-1',
-      organization_id: org.id,
-    });
-    project.status = 'ACTIVE_HEALTHY';
-
-    const confirm_cost_id_result = await callTool({
-      name: 'confirm_cost',
-      arguments: {
-        type: 'branch',
-        recurrence: 'hourly',
-        amount: BRANCH_COST_HOURLY,
-      },
-    });
-
-    const branch = await callTool({
-      name: 'create_branch',
-      arguments: {
-        project_id: project.id,
-        name: 'test-branch',
-        confirm_cost_id: confirm_cost_id_result.confirmation_id,
-      },
-    });
-
-    const migrationName = 'sample_migration';
-    const migrationQuery =
-      'create table sample (id integer generated always as identity primary key)';
-    await callTool({
-      name: 'apply_migration',
-      arguments: {
-        project_id: branch.project_ref,
-        name: migrationName,
-        query: migrationQuery,
-      },
-    });
-
-    await callTool({
-      name: 'merge_branch',
-      arguments: {
-        branch_id: branch.id,
-      },
-    });
-
-    // Check that the migration was applied to the parent project
-    const listResult = await callTool({
-      name: 'list_migrations',
-      arguments: {
-        project_id: project.id,
-      },
-    });
-
-    expect(listResult.migrations).toContainEqual({
-      name: migrationName,
-      version: expect.stringMatching(/^\d{14}$/),
-    });
-  });
-
-  test('merge branch in read-only mode throws an error', async () => {
-    const { callTool } = await setup({
-      readOnly: true,
-      features: ['account', 'branching', 'database'],
-    });
-
-    const org = await createOrganization({
-      name: 'My Org',
-      plan: 'free',
-      allowed_release_channels: ['ga'],
-    });
-
-    const project = await createProject({
-      name: 'Project 1',
-      region: 'us-east-1',
-      organization_id: org.id,
-    });
-    project.status = 'ACTIVE_HEALTHY';
-
-    const branch = await createBranch({
-      name: 'test-branch',
-      parent_project_ref: project.id,
-    });
-
-    const result = callTool({
-      name: 'merge_branch',
-      arguments: {
-        branch_id: branch.id,
-      },
-    });
-
-    await expect(result).rejects.toThrow(
-      'Cannot merge a branch in read-only mode.'
-    );
-  });
-
-  test('reset branch', async () => {
-    const { callTool } = await setup({
-      features: ['account', 'branching', 'database'],
-    });
-
-    const org = await createOrganization({
-      name: 'My Org',
-      plan: 'free',
-      allowed_release_channels: ['ga'],
-    });
-
-    const project = await createProject({
-      name: 'Project 1',
-      region: 'us-east-1',
-      organization_id: org.id,
-    });
-    project.status = 'ACTIVE_HEALTHY';
-
-    const confirm_cost_id_result = await callTool({
-      name: 'confirm_cost',
-      arguments: {
-        type: 'branch',
-        recurrence: 'hourly',
-        amount: BRANCH_COST_HOURLY,
-      },
-    });
-
-    const branch = await callTool({
-      name: 'create_branch',
-      arguments: {
-        project_id: project.id,
-        name: 'test-branch',
-        confirm_cost_id: confirm_cost_id_result.confirmation_id,
-      },
-    });
-
-    // Create a table via execute_sql so that it is untracked
-    const query =
-      'create table test_untracked (id integer generated always as identity primary key)';
-    await callTool({
-      name: 'execute_sql',
-      arguments: {
-        project_id: branch.project_ref,
-        query,
-      },
-    });
-
-    const firstTablesResult = await callTool({
-      name: 'list_tables',
-      arguments: {
-        project_id: branch.project_ref,
-      },
-    });
-
-    expect(firstTablesResult.tables).toContainEqual(
-      expect.objectContaining({ name: 'public.test_untracked' })
-    );
-
-    await callTool({
-      name: 'reset_branch',
-      arguments: {
-        branch_id: branch.id,
-      },
-    });
-
-    const secondTablesResult = await callTool({
-      name: 'list_tables',
-      arguments: {
-        project_id: branch.project_ref,
-      },
-    });
-
-    // Expect the untracked table to be removed after reset
-    expect(secondTablesResult.tables).not.toContainEqual(
-      expect.objectContaining({ name: 'public.test_untracked' })
-    );
-  });
-
-  test('reset branch in read-only mode throws an error', async () => {
-    const { callTool } = await setup({
-      readOnly: true,
-      features: ['account', 'branching', 'database'],
-    });
-
-    const org = await createOrganization({
-      name: 'My Org',
-      plan: 'free',
-      allowed_release_channels: ['ga'],
-    });
-
-    const project = await createProject({
-      name: 'Project 1',
-      region: 'us-east-1',
-      organization_id: org.id,
-    });
-    project.status = 'ACTIVE_HEALTHY';
-
-    const branch = await createBranch({
-      name: 'test-branch',
-      parent_project_ref: project.id,
-    });
-
-    const result = callTool({
-      name: 'reset_branch',
-      arguments: {
-        branch_id: branch.id,
-      },
-    });
-
-    await expect(result).rejects.toThrow(
-      'Cannot reset a branch in read-only mode.'
-    );
-  });
-
-  test('revert migrations', async () => {
-    const { callTool } = await setup({
-      features: ['account', 'branching', 'database'],
-    });
-
-    const org = await createOrganization({
-      name: 'My Org',
-      plan: 'free',
-      allowed_release_channels: ['ga'],
-    });
-
-    const project = await createProject({
-      name: 'Project 1',
-      region: 'us-east-1',
-      organization_id: org.id,
-    });
-    project.status = 'ACTIVE_HEALTHY';
-
-    const confirm_cost_id_result = await callTool({
-      name: 'confirm_cost',
-      arguments: {
-        type: 'branch',
-        recurrence: 'hourly',
-        amount: BRANCH_COST_HOURLY,
-      },
-    });
-
-    const branch = await callTool({
-      name: 'create_branch',
-      arguments: {
-        project_id: project.id,
-        name: 'test-branch',
-        confirm_cost_id: confirm_cost_id_result.confirmation_id,
-      },
-    });
-
-    const migrationName = 'sample_migration';
-    const migrationQuery =
-      'create table sample (id integer generated always as identity primary key)';
-    await callTool({
-      name: 'apply_migration',
-      arguments: {
-        project_id: branch.project_ref,
-        name: migrationName,
-        query: migrationQuery,
-      },
-    });
-
-    // Check that migration has been applied to the branch
-    const firstListResult = await callTool({
-      name: 'list_migrations',
-      arguments: {
-        project_id: branch.project_ref,
-      },
-    });
-
-    expect(firstListResult.migrations).toContainEqual({
-      name: migrationName,
-      version: expect.stringMatching(/^\d{14}$/),
-    });
-
-    const firstTablesResult = await callTool({
-      name: 'list_tables',
-      arguments: {
-        project_id: branch.project_ref,
-      },
-    });
-
-    expect(firstTablesResult.tables).toContainEqual(
-      expect.objectContaining({ name: 'public.sample' })
-    );
-
-    await callTool({
-      name: 'reset_branch',
-      arguments: {
-        branch_id: branch.id,
-        migration_version: '0',
-      },
-    });
-
-    // Check that all migrations have been reverted
-    const secondListResult = await callTool({
-      name: 'list_migrations',
-      arguments: {
-        project_id: branch.project_ref,
-      },
-    });
-
-    expect(secondListResult.migrations).toStrictEqual([]);
-
-    const secondTablesResult = await callTool({
-      name: 'list_tables',
-      arguments: {
-        project_id: branch.project_ref,
-      },
-    });
-
-    expect(secondTablesResult.tables).not.toContainEqual(
-      expect.objectContaining({ name: 'public.sample' })
-    );
-  });
-
-  test('rebase branch', async () => {
-    const { callTool } = await setup({
-      features: ['account', 'branching', 'database'],
-    });
-
-    const org = await createOrganization({
-      name: 'My Org',
-      plan: 'free',
-      allowed_release_channels: ['ga'],
-    });
-
-    const project = await createProject({
-      name: 'Project 1',
-      region: 'us-east-1',
-      organization_id: org.id,
-    });
-    project.status = 'ACTIVE_HEALTHY';
-
-    const confirm_cost_id_result = await callTool({
-      name: 'confirm_cost',
-      arguments: {
-        type: 'branch',
-        recurrence: 'hourly',
-        amount: BRANCH_COST_HOURLY,
-      },
-    });
-
-    const branch = await callTool({
-      name: 'create_branch',
-      arguments: {
-        project_id: project.id,
-        name: 'test-branch',
-        confirm_cost_id: confirm_cost_id_result.confirmation_id,
-      },
-    });
-
-    const migrationName = 'sample_migration';
-    const migrationQuery =
-      'create table sample (id integer generated always as identity primary key)';
-    await callTool({
-      name: 'apply_migration',
-      arguments: {
-        project_id: project.id,
-        name: migrationName,
-        query: migrationQuery,
-      },
-    });
-
-    await callTool({
-      name: 'rebase_branch',
-      arguments: {
-        branch_id: branch.id,
-      },
-    });
-
-    // Check that the production migration was applied to the branch
-    const listResult = await callTool({
-      name: 'list_migrations',
-      arguments: {
-        project_id: branch.project_ref,
-      },
-    });
-
-    expect(listResult.migrations).toContainEqual({
-      name: migrationName,
-      version: expect.stringMatching(/^\d{14}$/),
-    });
-  });
-
-  test('rebase branch in read-only mode throws an error', async () => {
-    const { callTool } = await setup({
-      readOnly: true,
-      features: ['account', 'branching', 'database'],
-    });
-
-    const org = await createOrganization({
-      name: 'My Org',
-      plan: 'free',
-      allowed_release_channels: ['ga'],
-    });
-
-    const project = await createProject({
-      name: 'Project 1',
-      region: 'us-east-1',
-      organization_id: org.id,
-    });
-    project.status = 'ACTIVE_HEALTHY';
-
-    const branch = await createBranch({
-      name: 'test-branch',
-      parent_project_ref: project.id,
-    });
-
-    const result = callTool({
-      name: 'rebase_branch',
-      arguments: {
-        branch_id: branch.id,
-      },
-    });
-
-    await expect(result).rejects.toThrow(
-      'Cannot rebase a branch in read-only mode.'
-    );
   });
 
   // We use snake_case because it aligns better with most MCP clients
@@ -2941,7 +90,7 @@ describe('tools', () => {
     }
   });
 
-  test('all tools are included in supabaseMcpToolSchemas registry', async () => {
+  test('all tools are included in supabaseMcpToolSchemas registry, including hidden tools', async () => {
     // Enable all features to ensure we check all possible tools
     const { client } = await setup({
       features: [
@@ -2953,6 +102,8 @@ describe('tools', () => {
         'functions',
         'branching',
         'storage',
+        'notebooks',
+        'feedback',
       ],
     });
 
@@ -2966,26 +117,66 @@ describe('tools', () => {
       ).toHaveProperty(tool.name);
     }
 
-    // Also verify that the registry doesn't have extra entries
-    // (tools that don't exist in the server)
+    // Also verify that the registry doesn't have unexpected extra entries
+    // (tools that don't exist in the server). A registry entry is allowed to
+    // be missing from tools/list if its tool def is marked `hidden` — it
+    // stays in the registry for typed access while being delisted from live
+    // discovery (see CONTRIBUTING.md's tool deprecation guidance) — or if
+    // its visibility is capability-dependent rather than a static def
+    // property, like get_logs (hidden only when the platform also offers
+    // query_logs).
     const registryToolNames = Object.keys(supabaseMcpToolSchemas);
     const serverToolNames = tools.map((t) => t.name);
+    // Registered only when secretCollection is configured; get_cost/confirm_cost hidden from form-capable clients
+    const conditionallyHiddenToolNames = new Set([
+      'get_logs',
+      'create_edge_function_secret',
+      'get_cost',
+      'confirm_cost',
+    ]);
 
     const extraToolsInRegistry = registryToolNames.filter(
       (name) => !serverToolNames.includes(name)
     );
 
+    const unexpectedExtraTools = extraToolsInRegistry.filter(
+      (name) =>
+        !supabaseMcpToolSchemas[name as keyof typeof supabaseMcpToolSchemas]
+          .hidden && !conditionallyHiddenToolNames.has(name)
+    );
+
     expect(
-      extraToolsInRegistry,
-      'Registry should not contain tools that are not in the MCP server when all features are enabled'
+      unexpectedExtraTools,
+      'Registry should not contain tools that are not in the MCP server when all features are enabled, unless the tool is marked `hidden`'
     ).toEqual([]);
   });
 
-  test('all write tools (readOnlyHint: false) are excluded from readOnly schemas', async () => {
-    // Use readOnly server so dynamic annotations (e.g. execute_sql) reflect
-    // read-only mode correctly — execute_sql reports readOnlyHint: true when
-    // the server is read-only, so it won't be incorrectly caught by the filter below.
-    const { client } = await setup({
+  test('tool result content is valid JSON', async () => {
+    const { project } = await createProjectFixture({
+      organization: { name: 'My Org', allowed_release_channels: ['ga'] },
+      project: { name: 'Project 1', region: 'us-east-1' },
+    });
+
+    const { client } = await setup({ projectId: project.id });
+    const resultUntyped = await client.callTool({
+      name: 'list_tables',
+      arguments: { schemas: ['public'] },
+    });
+
+    const result = resultUntyped;
+    const firstContent = result.content.at(0);
+    if (!firstContent) {
+      throw new Error('Expected content in tool response');
+    }
+    if (firstContent.type !== 'text') {
+      throw new Error('Expected text content in tool response');
+    }
+    const parsedContent = JSON.parse(firstContent.text);
+    expect(parsedContent).toBeTypeOf('object');
+  });
+
+  test('read-only mode excludes write tools from tools/list', async () => {
+    const { callTool, client } = await setup({
       readOnly: true,
       features: [
         'docs',
@@ -2996,56 +187,38 @@ describe('tools', () => {
         'functions',
         'branching',
         'storage',
+        'notebooks',
       ],
     });
 
     const { tools } = await client.listTools();
+    const toolNames = tools.map((tool) => tool.name);
 
-    const writeToolNames = tools
-      .filter((tool) => tool.annotations?.readOnlyHint === false)
-      .map((tool) => tool.name);
+    expect(toolNames).toContain('execute_sql');
+    expect(toolNames).not.toContain('apply_migration');
+    expect(toolNames).not.toContain('deploy_edge_function');
+    expect(toolNames).not.toContain('create_branch');
+    expect(toolNames).not.toContain('delete_branch');
+    expect(toolNames).not.toContain('update_storage_config');
 
-    const readOnlySchemas = createToolSchemas({ readOnly: true });
-    const readOnlySchemaKeys = Object.keys(readOnlySchemas);
+    expect(
+      tools
+        .filter((tool) => tool.annotations?.readOnlyHint === false)
+        .map((tool) => tool.name)
+    ).toEqual([]);
 
-    for (const name of writeToolNames) {
-      expect(
-        readOnlySchemaKeys,
-        `Write tool "${name}" (readOnlyHint: false) is missing from WRITE_TOOLS — add it to WRITE_TOOLS in tool-schemas.ts`
-      ).not.toContain(name);
-    }
-  });
-
-  test('tool result content is valid JSON', async () => {
-    const org = await createOrganization({
-      name: 'My Org',
-      plan: 'free',
-      allowed_release_channels: ['ga'],
+    const result = callTool({
+      name: 'apply_migration',
+      arguments: {
+        project_id: 'test-project-ref',
+        name: 'test-migration',
+        query: 'create table test (id int)',
+      },
     });
 
-    const project = await createProject({
-      name: 'Project 1',
-      region: 'us-east-1',
-      organization_id: org.id,
-    });
-    project.status = 'ACTIVE_HEALTHY';
-
-    const { client } = await setup({ projectId: project.id });
-    const resultUntyped = await client.callTool({
-      name: 'list_tables',
-      arguments: { schemas: ['public'] },
-    });
-
-    const result = CallToolResultSchema.parse(resultUntyped);
-    const firstContent = result.content.at(0);
-    if (!firstContent) {
-      throw new Error('Expected content in tool response');
-    }
-    if (firstContent.type !== 'text') {
-      throw new Error('Expected text content in tool response');
-    }
-    const parsedContent = JSON.parse(firstContent.text);
-    expect(parsedContent).toBeTypeOf('object');
+    await expect(result).rejects.toThrow(
+      'Cannot apply migration in read-only mode.'
+    );
   });
 });
 
@@ -3088,7 +261,7 @@ describe('feature groups', () => {
     ]);
   });
 
-  test('debugging tools', async () => {
+  test('debugging tools hide get_logs in favor of query_logs when the platform supports it', async () => {
     const { client } = await setup({
       features: ['debugging'],
     });
@@ -3096,7 +269,127 @@ describe('feature groups', () => {
     const { tools } = await client.listTools();
     const toolNames = tools.map((tool) => tool.name);
 
-    expect(toolNames).toEqual(['get_logs', 'get_advisors']);
+    expect(toolNames).toEqual(['query_logs', 'get_issues', 'get_advisors']);
+  });
+
+  test('get_logs stays callable via tools/call even while hidden from tools/list', async () => {
+    const { callTool } = await setup({
+      features: ['debugging'],
+    });
+
+    const { project } = await createProjectFixture({
+      organization: { name: 'My Org', allowed_release_channels: ['ga'] },
+      project: { name: 'Project 1', region: 'us-east-1' },
+    });
+
+    const { result } = await callTool({
+      name: 'get_logs',
+      arguments: {
+        project_id: project.id,
+        service: 'api',
+      },
+    });
+
+    expect(result).toContain('untrusted-data');
+  });
+
+  test('debugging tools show get_logs when the platform does not implement query_logs', async () => {
+    const platform: SupabasePlatform = {
+      debugging: {
+        getLogs() {
+          throw new Error('Not implemented');
+        },
+        getSecurityAdvisors() {
+          throw new Error('Not implemented');
+        },
+        getPerformanceAdvisors() {
+          throw new Error('Not implemented');
+        },
+      },
+    };
+
+    const { client } = await setup({ platform, features: ['debugging'] });
+    const { tools } = await client.listTools();
+    const toolNames = tools.map((tool) => tool.name);
+
+    expect(toolNames).toEqual(['get_logs', 'get_issues', 'get_advisors']);
+  });
+
+  test('query_logs advertises the ClickHouse dialect by default', async () => {
+    const { client } = await setup({ features: ['debugging'] });
+
+    const { tools } = await client.listTools();
+    const queryLogs = tools.find((tool) => tool.name === 'query_logs');
+    const sqlDescription = (queryLogs?.inputSchema.properties as any)?.sql
+      ?.description as string | undefined;
+
+    expect(queryLogs?.description).toContain('ClickHouse');
+    expect(sqlDescription).toContain("log_attributes['<key>']");
+  });
+
+  test('query_logs advertises the BigQuery dialect when the platform declares it', async () => {
+    const platform: SupabasePlatform = {
+      debugging: {
+        logsDialect: 'bigquery',
+        getLogs() {
+          throw new Error('Not implemented');
+        },
+        queryLogs() {
+          throw new Error('Not implemented');
+        },
+        getSecurityAdvisors() {
+          throw new Error('Not implemented');
+        },
+        getPerformanceAdvisors() {
+          throw new Error('Not implemented');
+        },
+      },
+    };
+
+    const { client } = await setup({ platform, features: ['debugging'] });
+
+    const { tools } = await client.listTools();
+    const queryLogs = tools.find((tool) => tool.name === 'query_logs');
+    const sqlDescription = (queryLogs?.inputSchema.properties as any)?.sql
+      ?.description as string | undefined;
+
+    expect(queryLogs?.description).toContain('BigQuery');
+    expect(queryLogs?.description).not.toContain('ClickHouse');
+    expect(sqlDescription).toContain('unnest(metadata)');
+    expect(sqlDescription).not.toContain('log_attributes');
+    // Self-hosted BigQuery (Logflare) does not serve these sources, so the hint
+    // must not advertise them (see apps/studio/lib/api/self-hosted/logs.ts).
+    expect(sqlDescription).not.toContain('function_logs');
+    expect(sqlDescription).not.toContain('workflow_run_logs');
+  });
+
+  test('query_logs falls back to the ClickHouse dialect when logsDialect is unset', async () => {
+    const platform: SupabasePlatform = {
+      debugging: {
+        getLogs() {
+          throw new Error('Not implemented');
+        },
+        queryLogs() {
+          throw new Error('Not implemented');
+        },
+        getSecurityAdvisors() {
+          throw new Error('Not implemented');
+        },
+        getPerformanceAdvisors() {
+          throw new Error('Not implemented');
+        },
+      },
+    };
+
+    const { client } = await setup({ platform, features: ['debugging'] });
+
+    const { tools } = await client.listTools();
+    const queryLogs = tools.find((tool) => tool.name === 'query_logs');
+    const sqlDescription = (queryLogs?.inputSchema.properties as any)?.sql
+      ?.description as string | undefined;
+
+    expect(queryLogs?.description).toContain('ClickHouse');
+    expect(sqlDescription).toContain("log_attributes['<key>']");
   });
 
   test('development tools', async () => {
@@ -3171,6 +464,376 @@ describe('feature groups', () => {
       'get_storage_config',
       'update_storage_config',
     ]);
+  });
+
+  test('notebooks tools', async () => {
+    const { client } = await setup({
+      features: ['notebooks'],
+    });
+
+    const { tools } = await client.listTools();
+    const toolNames = tools.map((tool) => tool.name);
+
+    expect(toolNames).toEqual([
+      'create_notebook',
+      'list_notebooks',
+      'get_notebook',
+      'run_notebook',
+      'delete_notebook',
+    ]);
+  });
+
+  test('platforms without notebook creation keep their existing notebook tools', async () => {
+    const { client } = await setup({
+      features: ['notebooks'],
+      platform: {
+        notebooks: {
+          listNotebooks: vi.fn(),
+          getNotebook: vi.fn(),
+          deleteNotebook: vi.fn(),
+        },
+      },
+    });
+    expect((await client.listTools()).tools.map((tool) => tool.name)).toEqual([
+      'list_notebooks',
+      'get_notebook',
+      'delete_notebook',
+    ]);
+  });
+
+  test('notebook tools are enabled by default when the platform supports them', async () => {
+    const listDefaultToolNames = async (platform?: SupabasePlatform) => {
+      const { client } = await setup({ platform });
+      return (await client.listTools()).tools.map((tool) => tool.name);
+    };
+    const { notebooks: _, ...platformWithoutNotebooks } =
+      createSupabaseApiPlatform({ accessToken: ACCESS_TOKEN, apiUrl: API_URL });
+    const notebookTools = [
+      'create_notebook',
+      'list_notebooks',
+      'get_notebook',
+      'run_notebook',
+      'delete_notebook',
+    ];
+
+    expect(await listDefaultToolNames()).toEqual(
+      expect.arrayContaining(notebookTools)
+    );
+    const toolsWithoutAdapter = await listDefaultToolNames(
+      platformWithoutNotebooks
+    );
+    for (const name of notebookTools) {
+      expect(toolsWithoutAdapter).not.toContain(name);
+    }
+  });
+
+  test('feedback tools', async () => {
+    const { client } = await setup({
+      features: ['feedback'],
+    });
+
+    const { tools } = await client.listTools();
+    const toolNames = tools.map((tool) => tool.name);
+
+    expect(toolNames).toEqual(['submit_feedback', 'delete_feedback']);
+  });
+
+  test('submit_feedback advertises the feedback length limit', async () => {
+    const { client } = await setup({ features: ['feedback'] });
+
+    const { tools } = await client.listTools();
+    const submitFeedback = tools.find(({ name }) => name === 'submit_feedback');
+
+    expect(submitFeedback?.description).toContain('1000 characters');
+    expect(submitFeedback?.inputSchema.properties?.feedback).toMatchObject({
+      maxLength: 1000,
+      description: expect.stringContaining('1000 characters'),
+    });
+  });
+
+  test('feedback tools treat a null project_id as omitted', async () => {
+    const feedback = {
+      submit: vi.fn().mockResolvedValue({ deleteToken: 'tok' }),
+      delete: vi.fn().mockResolvedValue({ deleted: true }),
+    };
+    const { callTool } = await setup({
+      platform: { feedback },
+      features: ['feedback'],
+    });
+
+    await expect(
+      callTool({
+        name: 'submit_feedback',
+        arguments: { feedback: 'hi', project_id: null },
+      })
+    ).resolves.toEqual({ delete_token: 'tok' });
+    await expect(
+      callTool({
+        name: 'delete_feedback',
+        arguments: {
+          delete_token: '5d6d3b3e-4b2f-4a52-9b77-0f0e6a4f6a11',
+          project_id: null,
+        },
+      })
+    ).resolves.toEqual({ deleted: true });
+    expect(feedback.submit.mock.calls[0]![0].projectId).toBeUndefined();
+    expect(feedback.delete.mock.calls[0]![0].projectId).toBeUndefined();
+  });
+
+  // An empty project_ref is stored but never matches a delete header.
+  test('feedback tools reject an empty project_id', async () => {
+    const feedback = {
+      submit: vi.fn().mockResolvedValue({ deleteToken: 'tok' }),
+      delete: vi.fn().mockResolvedValue({ deleted: true }),
+    };
+    const { callTool } = await setup({
+      platform: { feedback },
+      features: ['feedback'],
+    });
+
+    await expect(
+      callTool({
+        name: 'submit_feedback',
+        arguments: { feedback: 'hi', project_id: '' },
+      })
+    ).rejects.toThrow('project_id');
+    await expect(
+      callTool({
+        name: 'delete_feedback',
+        arguments: {
+          delete_token: '5d6d3b3e-4b2f-4a52-9b77-0f0e6a4f6a11',
+          project_id: '',
+        },
+      })
+    ).rejects.toThrow('project_id');
+    expect(feedback.submit).not.toHaveBeenCalled();
+    expect(feedback.delete).not.toHaveBeenCalled();
+  });
+
+  test('submit_feedback passes the request client info', async () => {
+    const submit = vi.fn().mockResolvedValue({ deleteToken: 'tok' });
+    const { client } = await harness.setupModern({
+      platform: { feedback: { submit, delete: vi.fn() } },
+      features: ['feedback'],
+    });
+
+    await client.callTool({
+      name: 'submit_feedback',
+      arguments: { feedback: 'hi' },
+    });
+
+    expect(submit).toHaveBeenCalledWith(
+      expect.objectContaining({
+        clientInfo: { name: MCP_CLIENT_NAME, version: MCP_CLIENT_VERSION },
+      })
+    );
+  });
+
+  test('submit_feedback prefers the handshake over the host client info', async () => {
+    const submit = vi.fn().mockResolvedValue({ deleteToken: 'tok' });
+    const { callTool } = await setup({
+      platform: { feedback: { submit, delete: vi.fn() } },
+      features: ['feedback'],
+      clientInfo: { name: 'host', version: '0.0.1' },
+    });
+
+    await callTool({ name: 'submit_feedback', arguments: { feedback: 'hi' } });
+
+    expect(submit).toHaveBeenCalledWith(
+      expect.objectContaining({
+        clientInfo: { name: MCP_CLIENT_NAME, version: MCP_CLIENT_VERSION },
+      })
+    );
+  });
+
+  test('submit_feedback falls back to the host client info', async () => {
+    const submit = vi.fn().mockResolvedValue({ deleteToken: 'tok' });
+    const handler = createMcpHandler(
+      () =>
+        createSupabaseMcpServer({
+          platform: { feedback: { submit, delete: vi.fn() } },
+          features: ['feedback'],
+          clientInfo: { name: 'host', version: '0.0.1' },
+        }),
+      { legacy: 'stateless' }
+    );
+
+    // A stateless legacy follow-up request, with no initialize and no _meta
+    await handler.fetch(
+      new Request('https://mcp.test', {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          accept: 'application/json, text/event-stream',
+        },
+        body: JSON.stringify({
+          jsonrpc: '2.0',
+          id: 1,
+          method: 'tools/call',
+          params: { name: 'submit_feedback', arguments: { feedback: 'hi' } },
+        }),
+      })
+    );
+    await handler.close();
+
+    expect(submit).toHaveBeenCalledWith(
+      expect.objectContaining({
+        clientInfo: { name: 'host', version: '0.0.1' },
+      })
+    );
+  });
+
+  test('feedback tools refuse direct calls in read-only mode', async () => {
+    const feedback = {
+      submit: vi.fn().mockResolvedValue({ deleteToken: 'tok' }),
+      delete: vi.fn().mockResolvedValue({ deleted: true }),
+    };
+    const { callTool } = await setup({
+      platform: { feedback },
+      features: ['feedback'],
+      readOnly: true,
+    });
+
+    await expect(
+      callTool({ name: 'submit_feedback', arguments: { feedback: 'hi' } })
+    ).rejects.toThrow('Cannot submit feedback in read-only mode.');
+    await expect(
+      callTool({
+        name: 'delete_feedback',
+        arguments: { delete_token: '5d6d3b3e-4b2f-4a52-9b77-0f0e6a4f6a11' },
+      })
+    ).rejects.toThrow('Cannot delete feedback in read-only mode.');
+    expect(feedback.submit).not.toHaveBeenCalled();
+    expect(feedback.delete).not.toHaveBeenCalled();
+  });
+
+  test('onToolCall receives branded read-only denials and unbranded backend failures', async () => {
+    const errors: unknown[] = [];
+    const feedback = {
+      submit: vi.fn().mockRejectedValue(new Error('upstream down')),
+      delete: vi.fn(),
+    };
+    const onToolCall: NonNullable<Parameters<typeof setup>[0]>['onToolCall'] = (
+      details
+    ) => {
+      if (!details.success) errors.push(details.error);
+    };
+
+    const readOnly = await setup({
+      platform: { feedback },
+      features: ['feedback'],
+      readOnly: true,
+      onToolCall,
+    });
+    await expect(
+      readOnly.callTool({
+        name: 'submit_feedback',
+        arguments: { feedback: 'hi' },
+      })
+    ).rejects.toThrow('Cannot submit feedback in read-only mode.');
+
+    const writable = await setup({
+      platform: { feedback },
+      features: ['feedback'],
+      onToolCall,
+    });
+    await expect(
+      writable.callTool({
+        name: 'submit_feedback',
+        arguments: { feedback: 'hi' },
+      })
+    ).rejects.toThrow('upstream down');
+
+    expect(errors.map(isToolCallerError)).toEqual([true, false]);
+  });
+
+  test('argument and unknown-tool failures reach onToolCall as caller errors and keep their client result', async () => {
+    const failures: Array<{
+      name: string;
+      arguments: unknown;
+      error: unknown;
+    }> = [];
+    const { client } = await setup({
+      onToolCall: (details) => {
+        if (!details.success) {
+          failures.push({
+            name: details.name,
+            arguments: details.arguments,
+            error: details.error,
+          });
+        }
+      },
+    });
+
+    const parseResult = await client.callTool({
+      name: 'list_organizations',
+      arguments: { extra: true },
+    });
+    const unknownToolResult = await client.callTool({
+      name: 'no_such_tool',
+      arguments: { foo: 'bar' },
+    });
+
+    // zod's issue for `.strict()` rejecting the extra key, as JSON text.
+    const extraKeyIssue = 'Unrecognized key: \\"extra\\"';
+    expect(failures).toMatchObject([
+      {
+        name: 'list_organizations',
+        arguments: { extra: true },
+        error: {
+          name: 'ToolCallerError',
+          message: expect.stringContaining(extraKeyIssue),
+          cause: expect.any(ZodError),
+        },
+      },
+      {
+        name: 'no_such_tool',
+        arguments: { foo: 'bar' },
+        error: { name: 'ToolCallerError', message: 'tool not found' },
+      },
+    ]);
+    expect(failures[1]?.error).not.toHaveProperty('cause');
+
+    const clientErrors = [parseResult, unknownToolResult].map((result) => {
+      const content = result.content.at(0);
+      return {
+        isError: result.isError,
+        error:
+          content?.type === 'text' ? JSON.parse(content.text).error : content,
+      };
+    });
+    expect(clientErrors).toMatchObject([
+      {
+        isError: true,
+        error: {
+          name: 'ZodError',
+          message: expect.stringContaining(extraKeyIssue),
+        },
+      },
+      { isError: true, error: { name: 'Error', message: 'tool not found' } },
+    ]);
+  });
+
+  test('feedback tools are hidden in read-only mode', async () => {
+    const { client } = await setup({
+      features: ['feedback'],
+      readOnly: true,
+    });
+
+    const { tools } = await client.listTools();
+
+    expect(tools).toEqual([]);
+  });
+
+  test('feedback group needs the feedback platform operation', async () => {
+    const setupPromise = setup({
+      platform: {},
+      features: ['feedback'],
+    });
+
+    await expect(setupPromise).rejects.toThrow(
+      "This platform does not support the 'feedback' feature group"
+    );
   });
 
   test('invalid group fails', async () => {
@@ -3337,18 +1000,10 @@ describe('project scoped tools', () => {
   });
 
   test('passing project_id to a tool should throw an error', async () => {
-    const org = await createOrganization({
-      name: 'My Org',
-      plan: 'free',
-      allowed_release_channels: ['ga'],
+    const { project } = await createProjectFixture({
+      organization: { name: 'My Org', allowed_release_channels: ['ga'] },
+      project: { name: 'Project 1', region: 'us-east-1' },
     });
-
-    const project = await createProject({
-      name: 'Project 1',
-      region: 'us-east-1',
-      organization_id: org.id,
-    });
-    project.status = 'ACTIVE_HEALTHY';
 
     const { callTool } = await setup({ projectId: project.id });
 
@@ -3364,20 +1019,12 @@ describe('project scoped tools', () => {
   });
 
   test('listing tables implicitly uses the scoped project_id', async () => {
-    const org = await createOrganization({
-      name: 'My Org',
-      plan: 'free',
-      allowed_release_channels: ['ga'],
+    const { project } = await createProjectFixture({
+      organization: { name: 'My Org', allowed_release_channels: ['ga'] },
+      project: { name: 'Project 1', region: 'us-east-1' },
     });
 
-    const project = await createProject({
-      name: 'Project 1',
-      region: 'us-east-1',
-      organization_id: org.id,
-    });
-    project.status = 'ACTIVE_HEALTHY';
-
-    project.db
+    await project.db
       .sql`create table test (id integer generated always as identity primary key)`;
 
     const { callTool } = await setup({ projectId: project.id });
@@ -3476,16 +1123,21 @@ describe('zod registry', () => {
   // inside functions (rather than at module level), new instances register on every call,
   // causing unbounded memory growth.
   test('creating multiple servers does not cause unbounded registry growth', async () => {
+    const { client } = await setup();
+    await client.listTools();
+
     const addSpy = vi.spyOn(globalRegistry, 'add');
 
-    for (let i = 0; i < 9; i++) {
-      const { client } = await setup();
-      await client.listTools();
+    try {
+      for (let i = 0; i < 9; i++) {
+        const { client } = await setup();
+        await client.listTools();
+      }
+
+      const registryAdditions = addSpy.mock.calls.length;
+      expect(registryAdditions).toBe(0);
+    } finally {
+      addSpy.mockRestore();
     }
-
-    const registryAdditions = addSpy.mock.calls.length;
-    expect(registryAdditions).toBe(0);
-
-    addSpy.mockRestore();
   });
 });

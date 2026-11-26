@@ -1,28 +1,29 @@
-import { Server } from '@modelcontextprotocol/sdk/server/index.js';
-import {
-  CallToolRequestSchema,
-  ListResourcesRequestSchema,
-  ListResourceTemplatesRequestSchema,
-  ListToolsRequestSchema,
-  ReadResourceRequestSchema,
-  type ClientCapabilities,
-  type Implementation,
-  type ListResourcesResult,
-  type ListResourceTemplatesResult,
-  type ReadResourceResult,
-  type ServerCapabilities,
-  type ListToolsResult,
-  type Tool as McpTool,
-} from '@modelcontextprotocol/sdk/types.js';
-import { z } from 'zod/v4';
+import { isCallToolResult, Server } from '@modelcontextprotocol/server';
 import type {
-  ExpandRecursively,
-  ExtractNotification,
-  ExtractParams,
-  ExtractRequest,
-  ExtractResult,
-} from './types.js';
+  CallToolResult,
+  ClientCapabilities,
+  Implementation,
+  InputRequiredResult,
+  ListResourcesResult,
+  ListResourceTemplatesResult,
+  ListToolsResult,
+  Tool as McpTool,
+  ReadResourceResult,
+  ServerCapabilities,
+  ServerContext,
+} from '@modelcontextprotocol/server';
+import { z } from 'zod/v4';
+
+import { ToolCallerError } from './errors.js';
+import type { ExtractParams } from './types.js';
 import { assertValidUri, compareUris, matchUriTemplate } from './util.js';
+import { beginObservation } from './observation.js';
+import type {
+  ObservationEnd,
+  ObservedMethod,
+  ToolObservation,
+  RequestObserver,
+} from './observation.js';
 
 export type Scheme = string;
 export type Annotations = NonNullable<
@@ -34,6 +35,8 @@ export type Resource<Uri extends string = string, Result = unknown> = {
   name: string;
   description?: string;
   mimeType?: string;
+  /** MCP `_meta`, passed through verbatim in list results. */
+  _meta?: Record<string, unknown>;
   read(uri: `${Scheme}://${Uri}`): Promise<Result>;
 };
 
@@ -42,6 +45,8 @@ export type ResourceTemplate<Uri extends string = string, Result = unknown> = {
   name: string;
   description?: string;
   mimeType?: string;
+  /** MCP `_meta`, passed through verbatim in list results. */
+  _meta?: Record<string, unknown>;
   read(
     uri: `${Scheme}://${Uri}`,
     params: {
@@ -55,12 +60,39 @@ export type Tool<
   // MCP spec restricts outputSchema to type "object" at the root level:
   // https://modelcontextprotocol.io/specification/2025-11-25/schema#tool-outputschema
   OutputSchema extends z.ZodObject<any> = z.ZodObject<any>,
+  Fact = never,
 > = {
   description: Prop<string>;
   annotations?: Annotations;
   parameters: Params;
   outputSchema: OutputSchema;
-  execute(params: z.infer<Params>): Promise<z.infer<OutputSchema>>;
+  /** If true, excludes the tool from `tools/list` while keeping it callable via `tools/call`. */
+  hidden?: boolean;
+  /**
+   * MCP `_meta`, passed through verbatim in `tools/list`. Extensions such as
+   * MCP Apps (`_meta.ui.resourceUri`) live here.
+   */
+  _meta?: Record<string, unknown>;
+  /** MCP `_meta` merged onto `tools/call` results for this tool. */
+  resultMeta?: Record<string, unknown>;
+  /**
+   * Executes the tool. `ctx` is the SDK's per-request `ServerContext`
+   * (elicitation, multi-round-trip `requestState`, HTTP info, etc.) — most
+   * tools ignore it.
+   *
+   * Returning an `InputRequiredResult` or a direct `CallToolResult` is
+   * passed straight to the client instead of being JSON-wrapped; any other
+   * value is wrapped as today (`{ content: [{ type: 'text', text:
+   * JSON.stringify(value) }] }`).
+   *
+   * The optional observation handle records custom facts and sets an explicit
+   * outcome. Its methods isolate sink failures and become inert after settlement.
+   */
+  execute: (
+    params: z.infer<Params>,
+    ctx: ServerContext,
+    observation?: ToolObservation<Fact>
+  ) => Promise<z.infer<OutputSchema> | InputRequiredResult | CallToolResult>;
 };
 
 /**
@@ -170,7 +202,8 @@ export function jsonResourceResponse<Uri extends string, Response>(
 export function tool<
   Params extends z.ZodObject<any>,
   OutputSchema extends z.ZodObject<any>,
->(tool: Tool<Params, OutputSchema>) {
+  Fact = never,
+>(tool: Tool<Params, OutputSchema, Fact>) {
   return tool;
 }
 
@@ -180,8 +213,13 @@ export type InitData = {
 };
 
 type ToolCallBaseDetails = {
+  /**
+   * The tool name the client sent. It may not be a registered tool, so it is
+   * an unbounded, client-chosen value: don't use it as a metric label as-is.
+   */
   name: string;
   arguments: Record<string, unknown>;
+  /** Absent for unknown tools. */
   annotations?: Annotations;
 };
 
@@ -202,7 +240,7 @@ export type ToolCallCallback = (details: ToolCallDetails) => void;
 export type PropCallback<T> = () => T | Promise<T>;
 export type Prop<T> = T | PropCallback<T>;
 
-export type McpServerOptions = {
+export type McpServerOptions<Bucket extends string = never, Fact = never> = {
   /**
    * The name of the MCP server. This will be sent to the client as part of
    * the initialization process.
@@ -251,9 +289,15 @@ export type McpServerOptions = {
    * asks for the list of resources or reads a resource. This allows for dynamic
    * resources that can change after the server has started.
    */
-  resources?: Prop<
-    (Resource<string, unknown> | ResourceTemplate<string, unknown>)[]
-  >;
+  resources?:
+    | (Resource<string, unknown> | ResourceTemplate<string, unknown>)[]
+    | ((
+        ctx?: ServerContext
+      ) =>
+        | (Resource<string, unknown> | ResourceTemplate<string, unknown>)[]
+        | Promise<
+            (Resource<string, unknown> | ResourceTemplate<string, unknown>)[]
+          >);
 
   /**
    * Tools to be served by the server. These can be defined as a static object
@@ -264,7 +308,37 @@ export type McpServerOptions = {
    * asks for the list of tools or invokes a tool. This allows for dynamic tools
    * that can change after the server has started.
    */
-  tools?: Prop<Record<string, Tool>>;
+  tools?:
+    | Record<string, Tool<z.ZodObject<any>, z.ZodObject<any>, Fact>>
+    | ((
+        ctx?: ServerContext
+      ) =>
+        | Record<string, Tool<z.ZodObject<any>, z.ZodObject<any>, Fact>>
+        | Promise<
+            Record<string, Tool<z.ZodObject<any>, z.ZodObject<any>, Fact>>
+          >);
+
+  /**
+   * Multi-round-trip `requestState` integrity hook (protocol revision
+   * 2026-07-28), passed straight through to the underlying SDK `Server`.
+   *
+   * Configure this with `createRequestStateCodec`'s `verify` to
+   * authenticate `requestState` a tool mints via `inputRequired(...)`.
+   * Leaving it unset keeps the SDK's passthrough behavior.
+   */
+  requestState?: {
+    verify?: (state: string, ctx: ServerContext) => unknown | Promise<unknown>;
+  };
+
+  /**
+   * Extensions to declare in `capabilities.extensions`, keyed by extension ID
+   * (for example MCP Apps' `io.modelcontextprotocol/ui`).
+   */
+  extensions?: ServerCapabilities['extensions'];
+
+  /** Optional per-request observer; see ObservedMethod for covered handlers. */
+  observer?: RequestObserver<Bucket, Fact>;
+  classifyTool?: (name: string) => Bucket | 'other';
 };
 
 /**
@@ -273,7 +347,9 @@ export type McpServerOptions = {
  * Simplifies the process of creating an MCP server by providing a high-level
  * API for defining resources and tools.
  */
-export function createMcpServer(options: McpServerOptions) {
+export function createMcpServer<Bucket extends string = never, Fact = never>(
+  options: McpServerOptions<Bucket, Fact>
+) {
   const capabilities: ServerCapabilities = {};
 
   if (options.resources) {
@@ -282,6 +358,10 @@ export function createMcpServer(options: McpServerOptions) {
 
   if (options.tools) {
     capabilities.tools = {};
+  }
+
+  if (options.extensions) {
+    capabilities.extensions = options.extensions;
   }
 
   const server = new Server(
@@ -293,27 +373,46 @@ export function createMcpServer(options: McpServerOptions) {
     {
       capabilities,
       instructions: options.instructions,
+      requestState: options.requestState,
     }
   );
 
-  async function getResources() {
+  async function getResources(ctx?: ServerContext) {
     if (!options.resources) {
       throw new Error('resources not available');
     }
 
     return typeof options.resources === 'function'
-      ? await options.resources()
+      ? await options.resources(ctx)
       : options.resources;
   }
 
-  async function getTools() {
+  async function getTools(ctx?: ServerContext) {
     if (!options.tools) {
       throw new Error('tools not available');
     }
 
     return typeof options.tools === 'function'
-      ? await options.tools()
+      ? await options.tools(ctx)
       : options.tools;
+  }
+
+  async function observed<Result extends object>(
+    method: Exclude<ObservedMethod, 'tools/call'>,
+    run: () => Promise<Result>
+  ): Promise<Result> {
+    const scope = beginObservation(options.observer, { method });
+    let outcome: ObservationEnd['result'] = 'handler_error';
+    try {
+      const result = await run();
+      outcome =
+        'isError' in result && result.isError === true
+          ? 'tool_error'
+          : 'completed';
+      return result;
+    } finally {
+      scope?.end(outcome);
+    }
   }
 
   server.oninitialized = async () => {
@@ -338,181 +437,229 @@ export function createMcpServer(options: McpServerOptions) {
 
   if (options.resources) {
     server.setRequestHandler(
-      ListResourcesRequestSchema,
-      async (): Promise<ListResourcesResult> => {
-        const allResources = await getResources();
-        return {
-          resources: allResources
-            .filter((resource) => 'uri' in resource)
-            .map(({ uri, name, description, mimeType }) => {
-              return {
-                uri,
-                name,
-                description,
-                mimeType,
-              };
-            }),
-        };
-      }
+      'resources/list',
+      (_request, ctx): Promise<ListResourcesResult> =>
+        observed('resources/list', async () => {
+          const allResources = await getResources(ctx);
+          return {
+            resources: allResources
+              .filter((resource) => 'uri' in resource)
+              .map(({ uri, name, description, mimeType, _meta }) => {
+                return {
+                  uri,
+                  name,
+                  description,
+                  mimeType,
+                  _meta,
+                };
+              }),
+          };
+        })
     );
 
     server.setRequestHandler(
-      ListResourceTemplatesRequestSchema,
-      async (): Promise<ListResourceTemplatesResult> => {
-        const allResources = await getResources();
-        return {
-          resourceTemplates: allResources
-            .filter((resource) => 'uriTemplate' in resource)
-            .map(({ uriTemplate, name, description, mimeType }) => {
-              return {
-                uriTemplate,
-                name,
-                description,
-                mimeType,
-              };
-            }),
-        };
-      }
+      'resources/templates/list',
+      (_request, ctx): Promise<ListResourceTemplatesResult> =>
+        observed('resources/templates/list', async () => {
+          const allResources = await getResources(ctx);
+          return {
+            resourceTemplates: allResources
+              .filter((resource) => 'uriTemplate' in resource)
+              .map(({ uriTemplate, name, description, mimeType, _meta }) => {
+                return {
+                  uriTemplate,
+                  name,
+                  description,
+                  mimeType,
+                  _meta,
+                };
+              }),
+          };
+        })
     );
 
     server.setRequestHandler(
-      ReadResourceRequestSchema,
-      async (request): Promise<ReadResourceResult> => {
-        try {
-          const allResources = await getResources();
-          const { uri } = request.params;
+      'resources/read',
+      (request, ctx): Promise<ReadResourceResult> =>
+        observed('resources/read', async () => {
+          try {
+            const allResources = await getResources(ctx);
+            const { uri } = request.params;
 
-          const resources = allResources.filter(
-            (resource) => 'uri' in resource
-          );
-          const resource = resources.find((resource) =>
-            compareUris(resource.uri, uri)
-          );
+            const resources = allResources.filter(
+              (resource) => 'uri' in resource
+            );
+            const resource = resources.find((resource) =>
+              compareUris(resource.uri, uri)
+            );
 
-          if (resource) {
-            const result = await resource.read(uri as `${string}://${string}`);
+            if (resource) {
+              const result = await resource.read(
+                uri as `${string}://${string}`
+              );
+
+              const contents = Array.isArray(result) ? result : [result];
+
+              return {
+                contents,
+              };
+            }
+
+            const resourceTemplates = allResources.filter(
+              (resource) => 'uriTemplate' in resource
+            );
+            const resourceTemplateUris = resourceTemplates.map(
+              ({ uriTemplate }) => assertValidUri(uriTemplate)
+            );
+
+            const templateMatch = matchUriTemplate(uri, resourceTemplateUris);
+
+            if (!templateMatch) {
+              throw new Error('resource not found');
+            }
+
+            const resourceTemplate = resourceTemplates.find(
+              (r) => r.uriTemplate === templateMatch.uri
+            );
+
+            if (!resourceTemplate) {
+              throw new Error('resource not found');
+            }
+
+            const result = await resourceTemplate.read(
+              uri as `${string}://${string}`,
+              templateMatch.params
+            );
 
             const contents = Array.isArray(result) ? result : [result];
 
             return {
               contents,
             };
+          } catch (error) {
+            // Preserve the existing resource error payload despite the SDK result type.
+            return {
+              isError: true,
+              content: [
+                {
+                  type: 'text',
+                  text: JSON.stringify({ error: enumerateError(error) }),
+                },
+              ],
+            } as unknown as ReadResourceResult;
           }
-
-          const resourceTemplates = allResources.filter(
-            (resource) => 'uriTemplate' in resource
-          );
-          const resourceTemplateUris = resourceTemplates.map(
-            ({ uriTemplate }) => assertValidUri(uriTemplate)
-          );
-
-          const templateMatch = matchUriTemplate(uri, resourceTemplateUris);
-
-          if (!templateMatch) {
-            throw new Error('resource not found');
-          }
-
-          const resourceTemplate = resourceTemplates.find(
-            (r) => r.uriTemplate === templateMatch.uri
-          );
-
-          if (!resourceTemplate) {
-            throw new Error('resource not found');
-          }
-
-          const result = await resourceTemplate.read(
-            uri as `${string}://${string}`,
-            templateMatch.params
-          );
-
-          const contents = Array.isArray(result) ? result : [result];
-
-          return {
-            contents,
-          };
-        } catch (error) {
-          return {
-            isError: true,
-            content: [
-              {
-                type: 'text',
-                text: JSON.stringify({ error: enumerateError(error) }),
-              },
-            ],
-          } as any;
-        }
-      }
+        })
     );
   }
 
   if (options.tools) {
     server.setRequestHandler(
-      ListToolsRequestSchema,
-      async (): Promise<ListToolsResult> => {
-        const tools = await getTools();
+      'tools/list',
+      (_request, ctx): Promise<ListToolsResult> =>
+        observed('tools/list', async () => {
+          const tools = await getTools(ctx);
 
-        return {
-          tools: await Promise.all(
-            Object.entries(tools).map(
-              async ([name, { description, annotations, parameters }]) => {
-                const inputSchema = z.toJSONSchema(parameters, {
-                  target: 'draft-7',
-                });
+          return {
+            tools: await Promise.all(
+              Object.entries(tools)
+                .filter(([, tool]) => !tool.hidden)
+                .map(
+                  async ([
+                    name,
+                    { description, annotations, parameters, _meta },
+                  ]) => {
+                    const inputSchema = z.toJSONSchema(parameters, {
+                      target: 'draft-7',
+                    });
 
-                return {
-                  name,
-                  description:
-                    typeof description === 'function'
-                      ? await description()
-                      : description,
-                  annotations,
-                  // Casting the same as the SDK does:
-                  // https://github.com/modelcontextprotocol/typescript-sdk/blob/fb07af810b51003c338dc4885a9e42f54519f9af/src/server/mcp.ts#L154
-                  inputSchema: inputSchema as McpTool['inputSchema'],
-                };
-              }
-            )
-          ),
-        } satisfies ListToolsResult;
-      }
+                    return {
+                      name,
+                      description:
+                        typeof description === 'function'
+                          ? await description()
+                          : description,
+                      annotations,
+                      // Casting the same as the SDK does:
+                      // https://github.com/modelcontextprotocol/typescript-sdk/blob/fb07af810b51003c338dc4885a9e42f54519f9af/src/server/mcp.ts#L154
+                      inputSchema: inputSchema as McpTool['inputSchema'],
+                      _meta,
+                    };
+                  }
+                )
+            ),
+          } satisfies ListToolsResult;
+        })
     );
 
-    server.setRequestHandler(CallToolRequestSchema, async (request) => {
-      try {
-        const tools = await getTools();
-        const toolName = request.params.name;
+    server.setRequestHandler('tools/call', async (request, ctx) => {
+      const toolName = request.params.name;
+      let tool: Bucket | 'other' = 'other';
+      if (options.observer) {
+        try {
+          tool = options.classifyTool?.(toolName) ?? 'other';
+        } catch {}
+      }
+      const scope = beginObservation(options.observer, {
+        method: 'tools/call',
+        tool,
+      });
+      let outcome: ObservationEnd['result'] = 'handler_error';
 
-        if (!(toolName in tools)) {
-          throw new Error('tool not found');
+      const reportToolCall = (details: ToolCallDetails) => {
+        try {
+          options.onToolCall?.(details);
+        } catch (error) {
+          // Don't fail the tool call if the callback fails
+          console.error('Failed to run tool callback', error);
         }
+      };
 
+      try {
+        const tools = await getTools(ctx);
+        const rawArgs = request.params.arguments ?? {};
         const tool = tools[toolName];
 
+        // The client still sees the original error; the hook gets a caller error.
         if (!tool) {
+          reportToolCall({
+            name: toolName,
+            arguments: rawArgs,
+            success: false,
+            error: new ToolCallerError('tool not found'),
+          });
           throw new Error('tool not found');
         }
-        const args = tool.parameters
-          .strict()
-          .parse(request.params.arguments ?? {});
 
-        const executeWithCallback = async (tool: Tool) => {
+        const parsed = tool.parameters.strict().safeParse(rawArgs);
+        if (!parsed.success) {
+          reportToolCall({
+            name: toolName,
+            arguments: rawArgs,
+            annotations: tool.annotations,
+            success: false,
+            error: new ToolCallerError(parsed.error.message, {
+              cause: parsed.error,
+            }),
+          });
+          throw parsed.error;
+        }
+        const args = parsed.data;
+
+        const executeWithCallback = async (
+          tool: Tool<z.ZodObject<any>, z.ZodObject<any>, Fact>
+        ) => {
           // Wrap success or error in a result value
           const res = await tool
-            .execute(args)
+            .execute(args, ctx, scope?.tool)
             .then((data: unknown) => ({ success: true as const, data }))
             .catch((error) => ({ success: false as const, error }));
 
-          try {
-            options.onToolCall?.({
-              name: toolName,
-              arguments: args,
-              annotations: tool.annotations,
-              ...res,
-            });
-          } catch (error) {
-            // Don't fail the tool call if the callback fails
-            console.error('Failed to run tool callback', error);
-          }
+          reportToolCall({
+            name: toolName,
+            arguments: args,
+            annotations: tool.annotations,
+            ...res,
+          });
 
           // Unwrap result
           if (!res.success) {
@@ -523,16 +670,34 @@ export function createMcpServer(options: McpServerOptions) {
 
         const result = await executeWithCallback(tool);
 
+        // An InputRequiredResult is already shaped for the wire.
+        if (isInputRequiredResult(result)) {
+          outcome = 'input_required';
+          return result;
+        }
+
+        // A direct CallToolResult is already shaped for the wire; pass it
+        // through instead of JSON-wrapping it.
+        if (isCallToolResult(result)) {
+          outcome = result.isError
+            ? 'tool_error'
+            : (scope?.outcome() ?? 'completed');
+          return tool.resultMeta
+            ? { ...result, _meta: { ...tool.resultMeta, ...result._meta } }
+            : result;
+        }
+
         const content =
           result != null
-            ? [{ type: 'text', text: JSON.stringify(result) }]
+            ? [{ type: 'text' as const, text: JSON.stringify(result) }]
             : [];
 
-        return {
-          content,
-        };
+        outcome = scope?.outcome() ?? 'completed';
+        return tool.resultMeta
+          ? { content, _meta: tool.resultMeta }
+          : { content };
       } catch (error) {
-        return {
+        const result = {
           isError: true,
           content: [
             {
@@ -540,17 +705,24 @@ export function createMcpServer(options: McpServerOptions) {
               text: JSON.stringify({ error: enumerateError(error) }),
             },
           ],
-        };
+        } satisfies CallToolResult;
+        outcome = 'tool_error';
+        return result;
+      } finally {
+        scope?.end(outcome);
       }
     });
   }
 
-  // Expand types recursively for better intellisense
-  type Request = ExpandRecursively<ExtractRequest<typeof server>>;
-  type Notification = ExpandRecursively<ExtractNotification<typeof server>>;
-  type Result = ExpandRecursively<ExtractResult<typeof server>>;
+  return server;
+}
 
-  return server as Server<Request, Notification, Result>;
+function isInputRequiredResult(value: unknown): value is InputRequiredResult {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    (value as { resultType?: unknown }).resultType === 'input_required'
+  );
 }
 
 function enumerateError(error: unknown) {

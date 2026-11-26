@@ -120,8 +120,10 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * [Beta] Diffs a database branch
+         * Diffs a database branch
          * @description Diffs the specified database branch
+         *
+         *     This endpoint is currently in its **Beta** stage.
          */
         get: operations["v1-diff-a-branch"];
         put?: never;
@@ -160,7 +162,12 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** [Beta] Gets the list of available regions that can be used for a new project */
+        /**
+         * Gets the list of available regions that can be used for a new project
+         * @description This is an **experimental** endpoint. It is subject to change or removal in future versions. Use it with caution, as it may not remain supported or stable.
+         *
+         *     This endpoint is currently in its **Beta** stage.
+         */
         get: operations["v1-get-available-regions"];
         put?: never;
         post?: never;
@@ -198,7 +205,12 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** [Beta] Authorize user through oauth */
+        /**
+         * Authorize user through oauth
+         * @description This is an **experimental** endpoint. It is subject to change or removal in future versions. Use it with caution, as it may not remain supported or stable.
+         *
+         *     This endpoint is currently in its **Beta** stage.
+         */
         get: operations["v1-authorize-user"];
         put?: never;
         post?: never;
@@ -217,7 +229,12 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** [Beta] Exchange auth code for user's access and refresh token */
+        /**
+         * Exchange auth code for user's access and refresh token
+         * @description Supports `authorization_code`, `refresh_token`, and `urn:ietf:params:oauth:grant-type:jwt-bearer` grant types. The `jwt-bearer` grant type (IDJAG — identity-directed JWT assertion) is in beta and available on Team and Enterprise plans only.
+         *
+         *     This endpoint is currently in its **Beta** stage.
+         */
         post: operations["v1-exchange-oauth-token"];
         delete?: never;
         options?: never;
@@ -234,7 +251,12 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** [Beta] Revoke oauth app authorization and it's corresponding tokens */
+        /**
+         * Revoke oauth app authorization and it's corresponding tokens
+         * @description This is an **experimental** endpoint. It is subject to change or removal in future versions. Use it with caution, as it may not remain supported or stable.
+         *
+         *     This endpoint is currently in its **Beta** stage.
+         */
         post: operations["v1-revoke-token"];
         delete?: never;
         options?: never;
@@ -507,11 +529,21 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** [Beta] Gets project's custom hostname config */
+        /**
+         * Gets project's custom hostname config
+         * @description This is an **experimental** endpoint. It is subject to change or removal in future versions. Use it with caution, as it may not remain supported or stable.
+         *
+         *     This endpoint is currently in its **Beta** stage.
+         */
         get: operations["v1-get-hostname-config"];
         put?: never;
         post?: never;
-        /** [Beta] Deletes a project's custom hostname configuration */
+        /**
+         * Deletes a project's custom hostname configuration
+         * @description This is an **experimental** endpoint. It is subject to change or removal in future versions. Use it with caution, as it may not remain supported or stable.
+         *
+         *     This endpoint is currently in its **Beta** stage.
+         */
         delete: operations["v1-Delete hostname config"];
         options?: never;
         head?: never;
@@ -527,7 +559,12 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** [Beta] Updates project's custom hostname configuration */
+        /**
+         * Updates project's custom hostname configuration
+         * @description This is an **experimental** endpoint. It is subject to change or removal in future versions. Use it with caution, as it may not remain supported or stable.
+         *
+         *     This endpoint is currently in its **Beta** stage.
+         */
         post: operations["v1-update-hostname-config"];
         delete?: never;
         options?: never;
@@ -544,7 +581,12 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** [Beta] Attempts to verify the DNS configuration for project's custom hostname configuration */
+        /**
+         * Attempts to verify the DNS configuration for project's custom hostname configuration
+         * @description This is an **experimental** endpoint. It is subject to change or removal in future versions. Use it with caution, as it may not remain supported or stable.
+         *
+         *     This endpoint is currently in its **Beta** stage.
+         */
         post: operations["v1-verify-dns-config"];
         delete?: never;
         options?: never;
@@ -561,7 +603,12 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** [Beta] Activates a custom hostname for a project. */
+        /**
+         * Activates a custom hostname for a project.
+         * @description This is an **experimental** endpoint. It is subject to change or removal in future versions. Use it with caution, as it may not remain supported or stable.
+         *
+         *     This endpoint is currently in its **Beta** stage.
+         */
         post: operations["v1-activate-custom-hostname"];
         delete?: never;
         options?: never;
@@ -576,9 +623,19 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** [Beta] Get project's temporary access configuration. */
+        /**
+         * Get project's temporary access configuration.
+         * @description This is an **experimental** endpoint. It is subject to change or removal in future versions. Use it with caution, as it may not remain supported or stable.
+         *
+         *     This endpoint is currently in its **Beta** stage.
+         */
         get: operations["v1-get-jit-access-config"];
-        /** [Beta] Update project's temporary access configuration. */
+        /**
+         * Update project's temporary access configuration.
+         * @description This is an **experimental** endpoint. It is subject to change or removal in future versions. Use it with caution, as it may not remain supported or stable.
+         *
+         *     This endpoint is currently in its **Beta** stage.
+         */
         put: operations["v1-update-jit-access-config"];
         post?: never;
         delete?: never;
@@ -596,7 +653,12 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** [Beta] Gets project's network bans */
+        /**
+         * Gets project's network bans
+         * @description This is an **experimental** endpoint. It is subject to change or removal in future versions. Use it with caution, as it may not remain supported or stable.
+         *
+         *     This endpoint is currently in its **Beta** stage.
+         */
         post: operations["v1-list-all-network-bans"];
         delete?: never;
         options?: never;
@@ -613,7 +675,12 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** [Beta] Gets project's network bans with additional information about which databases they affect */
+        /**
+         * Gets project's network bans with additional information about which databases they affect
+         * @description This is an **experimental** endpoint. It is subject to change or removal in future versions. Use it with caution, as it may not remain supported or stable.
+         *
+         *     This endpoint is currently in its **Beta** stage.
+         */
         post: operations["v1-list-all-network-bans-enriched"];
         delete?: never;
         options?: never;
@@ -631,7 +698,12 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        /** [Beta] Remove network bans. */
+        /**
+         * Remove network bans.
+         * @description This is an **experimental** endpoint. It is subject to change or removal in future versions. Use it with caution, as it may not remain supported or stable.
+         *
+         *     This endpoint is currently in its **Beta** stage.
+         */
         delete: operations["v1-delete-network-bans"];
         options?: never;
         head?: never;
@@ -645,14 +717,24 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** [Beta] Gets project's network restrictions */
+        /**
+         * Gets project's network restrictions
+         * @description This is an **experimental** endpoint. It is subject to change or removal in future versions. Use it with caution, as it may not remain supported or stable.
+         *
+         *     This endpoint is currently in its **Beta** stage.
+         */
         get: operations["v1-get-network-restrictions"];
         put?: never;
         post?: never;
         delete?: never;
         options?: never;
         head?: never;
-        /** [Alpha] Updates project's network restrictions by adding or removing CIDRs */
+        /**
+         * Updates project's network restrictions by adding or removing CIDRs
+         * @description This is an **experimental** endpoint. It is subject to change or removal in future versions. Use it with caution, as it may not remain supported or stable.
+         *
+         *     This endpoint is currently in its **Alpha** stage.
+         */
         patch: operations["v1-patch-network-restrictions"];
         trace?: never;
     };
@@ -665,8 +747,35 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** [Beta] Updates project's network restrictions */
+        /**
+         * Updates project's network restrictions
+         * @description This is an **experimental** endpoint. It is subject to change or removal in future versions. Use it with caution, as it may not remain supported or stable.
+         *
+         *     This endpoint is currently in its **Beta** stage.
+         */
         post: operations["v1-update-network-restrictions"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/projects/{ref}/network-restrictions/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Applies or rejects the change in review in a project's network restrictions
+         * @description This is an **experimental** endpoint. It is subject to change or removal in future versions. Use it with caution, as it may not remain supported or stable.
+         *
+         *     This endpoint is currently in its **Alpha** stage.
+         */
+        post: operations["v1-review-network-restrictions"];
         delete?: never;
         options?: never;
         head?: never;
@@ -680,9 +789,19 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** [Beta] Gets project's pgsodium config */
+        /**
+         * Gets project's pgsodium config
+         * @description This is an **experimental** endpoint. It is subject to change or removal in future versions. Use it with caution, as it may not remain supported or stable.
+         *
+         *     This endpoint is currently in its **Beta** stage.
+         */
         get: operations["v1-get-pgsodium-config"];
-        /** [Beta] Updates project's pgsodium config. Updating the root_key can cause all data encrypted with the older key to become inaccessible. */
+        /**
+         * Updates project's pgsodium config. Updating the root_key can cause all data encrypted with the older key to become inaccessible.
+         * @description This is an **experimental** endpoint. It is subject to change or removal in future versions. Use it with caution, as it may not remain supported or stable.
+         *
+         *     This endpoint is currently in its **Beta** stage.
+         */
         put: operations["v1-update-pgsodium-config"];
         post?: never;
         delete?: never;
@@ -763,9 +882,19 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** [Beta] Get project's SSL enforcement configuration. */
+        /**
+         * Get project's SSL enforcement configuration.
+         * @description This is an **experimental** endpoint. It is subject to change or removal in future versions. Use it with caution, as it may not remain supported or stable.
+         *
+         *     This endpoint is currently in its **Beta** stage.
+         */
         get: operations["v1-get-ssl-enforcement-config"];
-        /** [Beta] Update project's SSL enforcement configuration. */
+        /**
+         * Update project's SSL enforcement configuration.
+         * @description This is an **experimental** endpoint. It is subject to change or removal in future versions. Use it with caution, as it may not remain supported or stable.
+         *
+         *     This endpoint is currently in its **Beta** stage.
+         */
         put: operations["v1-update-ssl-enforcement-config"];
         post?: never;
         delete?: never;
@@ -801,11 +930,21 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** [Beta] Gets current vanity subdomain config */
+        /**
+         * Gets current vanity subdomain config
+         * @description This is an **experimental** endpoint. It is subject to change or removal in future versions. Use it with caution, as it may not remain supported or stable.
+         *
+         *     This endpoint is currently in its **Beta** stage.
+         */
         get: operations["v1-get-vanity-subdomain-config"];
         put?: never;
         post?: never;
-        /** [Beta] Deletes a project's vanity subdomain configuration */
+        /**
+         * Deletes a project's vanity subdomain configuration
+         * @description This is an **experimental** endpoint. It is subject to change or removal in future versions. Use it with caution, as it may not remain supported or stable.
+         *
+         *     This endpoint is currently in its **Beta** stage.
+         */
         delete: operations["v1-deactivate-vanity-subdomain-config"];
         options?: never;
         head?: never;
@@ -821,7 +960,12 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** [Beta] Checks vanity subdomain availability */
+        /**
+         * Checks vanity subdomain availability
+         * @description This is an **experimental** endpoint. It is subject to change or removal in future versions. Use it with caution, as it may not remain supported or stable.
+         *
+         *     This endpoint is currently in its **Beta** stage.
+         */
         post: operations["v1-check-vanity-subdomain-availability"];
         delete?: never;
         options?: never;
@@ -838,7 +982,12 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** [Beta] Activates a vanity subdomain for a project. */
+        /**
+         * Activates a vanity subdomain for a project.
+         * @description This is an **experimental** endpoint. It is subject to change or removal in future versions. Use it with caution, as it may not remain supported or stable.
+         *
+         *     This endpoint is currently in its **Beta** stage.
+         */
         post: operations["v1-activate-vanity-subdomain-config"];
         delete?: never;
         options?: never;
@@ -855,7 +1004,12 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** [Beta] Upgrades the project's Postgres version */
+        /**
+         * Upgrades the project's Postgres version
+         * @description This is an **experimental** endpoint. It is subject to change or removal in future versions. Use it with caution, as it may not remain supported or stable.
+         *
+         *     This endpoint is currently in its **Beta** stage.
+         */
         post: operations["v1-upgrade-postgres-version"];
         delete?: never;
         options?: never;
@@ -870,7 +1024,12 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** [Beta] Returns the project's eligibility for upgrades */
+        /**
+         * Returns the project's eligibility for upgrades
+         * @description This is an **experimental** endpoint. It is subject to change or removal in future versions. Use it with caution, as it may not remain supported or stable.
+         *
+         *     This endpoint is currently in its **Beta** stage.
+         */
         get: operations["v1-get-postgres-upgrade-eligibility"];
         put?: never;
         post?: never;
@@ -887,7 +1046,12 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** [Beta] Gets the latest status of the project's upgrade */
+        /**
+         * Gets the latest status of the project's upgrade
+         * @description This is an **experimental** endpoint. It is subject to change or removal in future versions. Use it with caution, as it may not remain supported or stable.
+         *
+         *     This endpoint is currently in its **Beta** stage.
+         */
         get: operations["v1-get-postgres-upgrade-status"];
         put?: never;
         post?: never;
@@ -940,7 +1104,12 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** [Beta] Set up a read replica */
+        /**
+         * Set up a read replica
+         * @description This is an **experimental** endpoint. It is subject to change or removal in future versions. Use it with caution, as it may not remain supported or stable.
+         *
+         *     This endpoint is currently in its **Beta** stage.
+         */
         post: operations["v1-setup-a-read-replica"];
         delete?: never;
         options?: never;
@@ -957,7 +1126,12 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** [Beta] Remove a read replica */
+        /**
+         * Remove a read replica
+         * @description This is an **experimental** endpoint. It is subject to change or removal in future versions. Use it with caution, as it may not remain supported or stable.
+         *
+         *     This endpoint is currently in its **Beta** stage.
+         */
         post: operations["v1-remove-a-read-replica"];
         delete?: never;
         options?: never;
@@ -1108,6 +1282,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/projects/{ref}/restart": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Restarts the given project */
+        post: operations["v1-restart-a-project"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/projects/{ref}/restore": {
         parameters: {
             query?: never;
@@ -1215,7 +1406,6 @@ export interface paths {
         };
         /**
          * Gets project performance advisors.
-         * @deprecated
          * @description This is an **experimental** endpoint. It is subject to change or removal in future versions. Use it with caution, as it may not remain supported or stable.
          */
         get: operations["v1-get-performance-advisors"];
@@ -1236,7 +1426,6 @@ export interface paths {
         };
         /**
          * Gets project security advisors.
-         * @deprecated
          * @description This is an **experimental** endpoint. It is subject to change or removal in future versions. Use it with caution, as it may not remain supported or stable.
          */
         get: operations["v1-get-security-advisors"];
@@ -1257,18 +1446,54 @@ export interface paths {
         };
         /**
          * Gets project's logs
-         * @description Executes a SQL query on the project's logs.
+         * @deprecated
+         * @description This endpoint has been removed and always responds with `410 Gone`. Use `GET /v1/projects/{ref}/analytics/endpoints/logs` instead. See the [migration guide](https://supabase.com/changelog/48235-migration-of-supabase-management-api-logs-all-analytics-endpoint-to-logs-endpoint).
+         */
+        get: operations["v1-get-project-logs-all"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/projects/{ref}/analytics/endpoints/logs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Gets all project's logs in a single log stream
+         * @description Executes an SQL or LQL query on the project's unified logs stream.
          *
-         *     Either the `iso_timestamp_start` and `iso_timestamp_end` parameters must be provided.
-         *     If both are not provided, only the last 1 minute of logs will be queried.
-         *     The timestamp range must be no more than 24 hours and is rounded to the nearest minute. If the range is more than 24 hours, a validation error will be thrown.
+         *       Either the `iso_timestamp_start` and `iso_timestamp_end` parameters must be provided.
+         *       If both are not provided, only the last 1 minute of logs will be queried.
+         *       The timestamp range must be no more than 24 hours and is rounded to the nearest minute. If the range is more than 24 hours, a validation error will be thrown.
          *
-         *     Note: Unless the `sql` parameter is provided, only edge_logs will be queried. See the [log query docs](/docs/guides/telemetry/logs?queryGroups=product&product=postgres&queryGroups=source&source=edge_logs#querying-with-the-logs-explorer:~:text=logs%20from%20the-,Sources,-drop%2Ddown%3A) for all available sources.
+         *       Filter by the `source` column to specify specific log sources, such as edge_logs, postgres_logs, etc.
+         *
+         *       Note: SQL must be written in **ClickHouse SQL dialect**.
          *
          */
         get: operations["v1-get-project-logs"];
         put?: never;
-        post?: never;
+        /**
+         * Gets all project's logs in a single log stream
+         * @description Executes an SQL or LQL query on the project's unified logs stream.
+         *
+         *       Either the `iso_timestamp_start` and `iso_timestamp_end` parameters must be provided.
+         *       If both are not provided, only the last 1 minute of logs will be queried.
+         *       The timestamp range must be no more than 24 hours and is rounded to the nearest minute. If the range is more than 24 hours, a validation error will be thrown.
+         *
+         *       Filter by the `source` column to specify specific log sources, such as edge_logs, postgres_logs, etc.
+         *
+         *       Note: SQL must be written in **ClickHouse SQL dialect**.
+         *
+         */
+        post: operations["v1-post-project-logs"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1326,6 +1551,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/projects/{ref}/analytics/endpoints/metrics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Scrape a project's metrics
+         * @description Prometheus scrape endpoint. Returns metrics of a customer project in the Prometheus open exposition format.
+         */
+        get: operations["v1-scrape-project-metrics"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/projects/{ref}/cli/login-role": {
         parameters: {
             query?: never;
@@ -1335,9 +1580,19 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** [Beta] Create a login role for CLI with temporary password */
+        /**
+         * Create a login role for CLI with temporary password
+         * @description This is an **experimental** endpoint. It is subject to change or removal in future versions. Use it with caution, as it may not remain supported or stable.
+         *
+         *     This endpoint is currently in its **Beta** stage.
+         */
         post: operations["v1-create-login-role"];
-        /** [Beta] Delete existing login roles used by CLI */
+        /**
+         * Delete existing login roles used by CLI
+         * @description This is an **experimental** endpoint. It is subject to change or removal in future versions. Use it with caution, as it may not remain supported or stable.
+         *
+         *     This endpoint is currently in its **Beta** stage.
+         */
         delete: operations["v1-delete-login-roles"];
         options?: never;
         head?: never;
@@ -1351,25 +1606,13 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * List applied migration versions
-         * @description Only available to selected partner OAuth apps
-         */
+        /** List applied migration versions */
         get: operations["v1-list-migration-history"];
-        /**
-         * Upsert a database migration without applying
-         * @description Only available to selected partner OAuth apps
-         */
+        /** Upsert a database migration without applying */
         put: operations["v1-upsert-a-migration"];
-        /**
-         * Apply a database migration
-         * @description Only available to selected partner OAuth apps
-         */
+        /** Apply a database migration */
         post: operations["v1-apply-a-migration"];
-        /**
-         * Rollback database migrations and remove them from history table
-         * @description Only available to selected partner OAuth apps
-         */
+        /** Rollback database migrations and remove them from history table */
         delete: operations["v1-rollback-migrations"];
         options?: never;
         head?: never;
@@ -1383,20 +1626,14 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Fetch an existing entry from migration history
-         * @description Only available to selected partner OAuth apps
-         */
+        /** Fetch an existing entry from migration history */
         get: operations["v1-get-a-migration"];
         put?: never;
         post?: never;
         delete?: never;
         options?: never;
         head?: never;
-        /**
-         * Patch an existing entry in migration history
-         * @description Only available to selected partner OAuth apps
-         */
+        /** Patch an existing entry in migration history */
         patch: operations["v1-patch-a-migration"];
         trace?: never;
     };
@@ -1409,7 +1646,12 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** [Beta] Run sql query */
+        /**
+         * Run sql query
+         * @description This is an **experimental** endpoint. It is subject to change or removal in future versions. Use it with caution, as it may not remain supported or stable.
+         *
+         *     This endpoint is currently in its **Beta** stage.
+         */
         post: operations["v1-run-a-query"];
         delete?: never;
         options?: never;
@@ -1427,8 +1669,10 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * [Beta] Run a sql query as supabase_read_only_user
+         * Run a sql query as supabase_read_only_user
          * @description All entity references must be schema qualified.
+         *
+         *     This endpoint is currently in its **Beta** stage.
          */
         post: operations["v1-read-only-query"];
         delete?: never;
@@ -1446,7 +1690,12 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** [Beta] Enables Database Webhooks on the project */
+        /**
+         * Enables Database Webhooks on the project
+         * @description This is an **experimental** endpoint. It is subject to change or removal in future versions. Use it with caution, as it may not remain supported or stable.
+         *
+         *     This endpoint is currently in its **Beta** stage.
+         */
         post: operations["v1-enable-database-webhook"];
         delete?: never;
         options?: never;
@@ -1463,7 +1712,6 @@ export interface paths {
         };
         /**
          * Gets database metadata for the given project.
-         * @deprecated
          * @description This is an **experimental** endpoint. It is subject to change or removal in future versions. Use it with caution, as it may not remain supported or stable.
          */
         get: operations["v1-get-database-metadata"];
@@ -1540,6 +1788,66 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/projects/{ref}/database/jit/invite": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Invites an external user to a database for JIT access
+         * @description Invites the external user and sets initial roles that can be assumed and for how long
+         */
+        post: operations["v1-invite-external-jit-access"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/projects/{ref}/database/jit/invite/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Accepts invitation for JIT database access
+         * @description Accepts the invitation to JIT database access
+         */
+        post: operations["v1-accept-invite-external-jit-access"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/projects/{ref}/database/jit/invite/{invite_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Deletes the invite for an external user to a database for JIT access
+         * @description Revokes and deletes the invitation
+         */
+        delete: operations["v1-delete-invite-external-jit-access"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/projects/{ref}/database/jit/{user_id}": {
         parameters: {
             query?: never;
@@ -1603,7 +1911,8 @@ export interface paths {
          * @description This endpoint is deprecated - use the deploy endpoint. Creates a function and adds it to the specified project.
          */
         post: operations["v1-create-a-function"];
-        delete?: never;
+        /** Deletes all Edge Functions from a project */
+        delete: operations["v1-delete-all-functions"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1814,7 +2123,8 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        patch?: never;
+        /** Partially updates project's Postgres config */
+        patch: operations["v1-patch-postgres-config"];
         trace?: never;
     };
     "/v1/projects/{ref}/config/realtime": {
@@ -1958,6 +2268,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/projects/{ref}/database/backups/schedule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Gets the backup schedule for a project */
+        get: operations["v1-get-backup-schedule"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Updates the backup schedule time for a project
+         * @description Sets the time at which the daily backup runs. The change takes effect on the next backup window that includes the new time. If the new time has already passed for today, the first backup at the new time will occur the following day. It can only be updated 3 times per 24 hours.
+         */
+        patch: operations["v1-update-backup-schedule"];
+        trace?: never;
+    };
     "/v1/projects/{ref}/database/backups/undo": {
         parameters: {
             query?: never;
@@ -2073,13 +2404,13 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        BranchDetailResponse: {
+        BranchDetailResponse_Output: {
             ref: string;
             postgres_version: string;
             postgres_engine: string;
             release_channel: string;
             /** @enum {string} */
-            status: "INACTIVE" | "ACTIVE_HEALTHY" | "ACTIVE_UNHEALTHY" | "COMING_UP" | "UNKNOWN" | "GOING_DOWN" | "INIT_FAILED" | "REMOVED" | "RESTORING" | "UPGRADING" | "PAUSING" | "RESTORE_FAILED" | "RESTARTING" | "PAUSE_FAILED" | "RESIZING";
+            status: "INACTIVE" | "ACTIVE_HEALTHY" | "ACTIVE_UNHEALTHY" | "COMING_UP" | "UNKNOWN" | "GOING_DOWN" | "INIT_FAILED" | "REMOVED" | "RESTORING" | "UPGRADING" | "PAUSING" | "RESTORE_FAILED" | "RESTARTING" | "PAUSE_FAILED" | "RESIZING" | "PROMOTING" | "RIGHTSIZING";
             db_host: string;
             db_port: number;
             db_user?: string;
@@ -2111,7 +2442,7 @@ export interface components {
              */
             notify_url?: string;
         };
-        BranchResponse: {
+        BranchResponse_Output: {
             /** Format: uuid */
             id: string;
             name: string;
@@ -2127,7 +2458,11 @@ export interface components {
              */
             latest_check_run_id?: number;
             persistent: boolean;
-            /** @enum {string} */
+            /**
+             * @deprecated
+             * @description This field is deprecated. List action runs to get branch status instead.
+             * @enum {string}
+             */
             status: "CREATING_PROJECT" | "RUNNING_MIGRATIONS" | "MIGRATIONS_PASSED" | "MIGRATIONS_FAILED" | "FUNCTIONS_DEPLOYED" | "FUNCTIONS_FAILED";
             /** Format: date-time */
             created_at: string;
@@ -2141,9 +2476,25 @@ export interface components {
             /** Format: date-time */
             deletion_scheduled_at?: string;
             /** @enum {string} */
-            preview_project_status?: "INACTIVE" | "ACTIVE_HEALTHY" | "ACTIVE_UNHEALTHY" | "COMING_UP" | "UNKNOWN" | "GOING_DOWN" | "INIT_FAILED" | "REMOVED" | "RESTORING" | "UPGRADING" | "PAUSING" | "RESTORE_FAILED" | "RESTARTING" | "PAUSE_FAILED" | "RESIZING";
+            preview_project_status?: "INACTIVE" | "ACTIVE_HEALTHY" | "ACTIVE_UNHEALTHY" | "COMING_UP" | "UNKNOWN" | "GOING_DOWN" | "INIT_FAILED" | "REMOVED" | "RESTORING" | "UPGRADING" | "PAUSING" | "RESTORE_FAILED" | "RESTARTING" | "PAUSE_FAILED" | "RESIZING" | "PROMOTING" | "RIGHTSIZING";
         };
-        BranchDeleteResponse: {
+        PlanGateErrorBody: {
+            /** @description Human-readable explanation of the plan gate */
+            message: string;
+            /** @description Present on entitlement denials. Other errors with this status code (validation, billing state) carry only message. */
+            error?: {
+                /**
+                 * @description Machine-readable marker for plan-gated denials
+                 * @enum {string}
+                 */
+                code: "entitlement_required";
+                /** @description Entitlement feature key that failed the check */
+                feature: string;
+                /** @description Billing page URL for the organization, present when the org is resolvable */
+                upgrade_url?: string;
+            };
+        };
+        BranchDeleteResponse_Output: {
             /** @enum {string} */
             message: "ok";
         };
@@ -2153,16 +2504,16 @@ export interface components {
         BranchActionBody: {
             migration_version?: string;
         };
-        BranchUpdateResponse: {
+        BranchUpdateResponse_Output: {
             workflow_run_id: string;
             /** @enum {string} */
             message: "ok";
         };
-        BranchRestoreResponse: {
+        BranchRestoreResponse_Output: {
             /** @enum {string} */
             message: "Branch restoration initiated";
         };
-        V1ProjectWithDatabaseResponse: {
+        V1ProjectWithDatabaseResponse_Output: {
             /**
              * @deprecated
              * @description Deprecated: Use `ref` instead.
@@ -2190,7 +2541,7 @@ export interface components {
             /** @description Creation timestamp */
             created_at: string;
             /** @enum {string} */
-            status: "INACTIVE" | "ACTIVE_HEALTHY" | "ACTIVE_UNHEALTHY" | "COMING_UP" | "UNKNOWN" | "GOING_DOWN" | "INIT_FAILED" | "REMOVED" | "RESTORING" | "UPGRADING" | "PAUSING" | "RESTORE_FAILED" | "RESTARTING" | "PAUSE_FAILED" | "RESIZING";
+            status: "INACTIVE" | "ACTIVE_HEALTHY" | "ACTIVE_UNHEALTHY" | "COMING_UP" | "UNKNOWN" | "GOING_DOWN" | "INIT_FAILED" | "REMOVED" | "RESTORING" | "UPGRADING" | "PAUSING" | "RESTORE_FAILED" | "RESTARTING" | "PAUSE_FAILED" | "RESIZING" | "PROMOTING" | "RIGHTSIZING";
             database: {
                 /** @description Database host */
                 host: string;
@@ -2268,8 +2619,31 @@ export interface components {
              * @description Template URL used to create the project from the CLI.
              */
             template_url?: string;
+            /** @deprecated */
+            release_channel?: null;
+            /** @deprecated */
+            postgres_engine?: null;
+            /** @description [Experimental] Whether to enable high availability for the project. */
+            high_availability?: boolean;
+            /** @description Initial SQL to run on the database. Limited to 1024 characters (1 KiB). For complex database changes, please use migrations https://supabase.com/docs/guides/deployment/database-migrations */
+            db_sql?: string;
+            /**
+             * Format: uri
+             * @description URL of the authentication site.
+             */
+            auth_site_url?: string;
+            /** @description Schemas exposed by the data API. */
+            data_api_exposed_schemas?: string[];
+            /** @description Whether to use the API schema for the data API. */
+            data_api_use_api_schema?: boolean;
+            /** @description Force revoke default privileges for the data API. This flag will be ignored if the organization enforces `true` by default, and cannot be overridden. */
+            data_api_revoke_default_privileges?: boolean;
+            /** @description GitHub installation ID for linkage. Must first grant access to the repository on the Dashboard. */
+            github_installation_id?: number;
+            /** @description GitHub repository ID for linkage. Must first grant access to the repository on the Dashboard. */
+            github_repository_id?: number;
         };
-        V1ProjectResponse: {
+        V1ProjectResponse_Output: {
             /**
              * @deprecated
              * @description Deprecated: Use `ref` instead.
@@ -2297,9 +2671,9 @@ export interface components {
             /** @description Creation timestamp */
             created_at: string;
             /** @enum {string} */
-            status: "INACTIVE" | "ACTIVE_HEALTHY" | "ACTIVE_UNHEALTHY" | "COMING_UP" | "UNKNOWN" | "GOING_DOWN" | "INIT_FAILED" | "REMOVED" | "RESTORING" | "UPGRADING" | "PAUSING" | "RESTORE_FAILED" | "RESTARTING" | "PAUSE_FAILED" | "RESIZING";
+            status: "INACTIVE" | "ACTIVE_HEALTHY" | "ACTIVE_UNHEALTHY" | "COMING_UP" | "UNKNOWN" | "GOING_DOWN" | "INIT_FAILED" | "REMOVED" | "RESTORING" | "UPGRADING" | "PAUSING" | "RESTORE_FAILED" | "RESTARTING" | "PAUSE_FAILED" | "RESIZING" | "PROMOTING" | "RIGHTSIZING";
         };
-        RegionsInfo: {
+        RegionsInfoV1_Output: {
             recommendations: {
                 smartGroup: {
                     name: string;
@@ -2315,7 +2689,7 @@ export interface components {
                     /** @enum {string} */
                     type: "specific";
                     /** @enum {string} */
-                    provider: "AWS" | "FLY" | "AWS_K8S" | "AWS_NIMBUS";
+                    provider: "AWS" | "AWS_K8S" | "AWS_NIMBUS";
                     /** @enum {string} */
                     status?: "capacity" | "other";
                 }[];
@@ -2335,13 +2709,13 @@ export interface components {
                     /** @enum {string} */
                     type: "specific";
                     /** @enum {string} */
-                    provider: "AWS" | "FLY" | "AWS_K8S" | "AWS_NIMBUS";
+                    provider: "AWS" | "AWS_K8S" | "AWS_NIMBUS";
                     /** @enum {string} */
                     status?: "capacity" | "other";
                 }[];
             };
         };
-        OrganizationResponseV1: {
+        OrganizationResponseV1_Output: {
             /**
              * @deprecated
              * @description Deprecated: Use `slug` instead.
@@ -2371,7 +2745,7 @@ export interface components {
          *     } */
         OAuthTokenBody: {
             /** @enum {string} */
-            grant_type?: "authorization_code" | "refresh_token";
+            grant_type?: "authorization_code" | "refresh_token" | "urn:ietf:params:oauth:grant-type:jwt-bearer";
             /** Format: uuid */
             client_id?: string;
             client_secret?: string;
@@ -2379,6 +2753,8 @@ export interface components {
             code_verifier?: string;
             redirect_uri?: string;
             refresh_token?: string;
+            /** @description IDJAG assertion JWT for grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer. Beta - available on Team and Enterprise plans only. */
+            assertion?: string;
             /**
              * Format: uri
              * @description Resource indicator for MCP (Model Context Protocol) clients
@@ -2386,12 +2762,20 @@ export interface components {
             resource?: string;
             scope?: string;
         };
-        OAuthTokenResponse: {
+        OAuthTokenResponse_Output: {
             access_token: string;
-            refresh_token: string;
+            /** @description The `urn:ietf:params:oauth:grant-type:jwt-bearer` grant type issues access tokens only, no refresh token is returned and the token cannot be revoked via `/v1/oauth/revoke`. */
+            refresh_token?: string;
             expires_in: number;
             /** @enum {string} */
             token_type: "Bearer";
+            /**
+             * @description Space-delimited scopes granted to the token. Omitted when no scopes were granted.
+             * @example projects:read projects:write
+             */
+            scope?: string;
+            /** @description Project refs the token is limited to. `null` means all projects. */
+            project_refs: string[] | null;
         };
         /** @example {
          *       "client_id": "66666666-6666-4666-8666-666666666666",
@@ -2404,7 +2788,7 @@ export interface components {
             client_secret: string;
             refresh_token: string;
         };
-        SnippetList: {
+        SnippetList_Output: {
             data: {
                 id: string;
                 inserted_at: string;
@@ -2431,7 +2815,7 @@ export interface components {
             }[];
             cursor?: string;
         };
-        SnippetResponse: {
+        SnippetResponse_Output: {
             id: string;
             inserted_at: string;
             updated_at: string;
@@ -2460,16 +2844,16 @@ export interface components {
                  * @description Deprecated: Rely on root-level favorite property instead.
                  */
                 favorite?: boolean;
-                schema_version: string;
+                schema_version?: string;
                 sql: string;
             };
         };
-        V1ProfileResponse: {
+        V1ProfileResponse_Output: {
             gotrue_id: string;
             primary_email: string;
             username: string;
         };
-        ListActionRunResponse: {
+        ListActionRunResponse_Output: {
             id: string;
             branch_id: string;
             run_steps: {
@@ -2486,7 +2870,7 @@ export interface components {
             created_at: string;
             updated_at: string;
         }[];
-        ActionRunResponse: {
+        ActionRunResponse_Output: {
             id: string;
             branch_id: string;
             run_steps: {
@@ -2525,11 +2909,11 @@ export interface components {
             /** @enum {string} */
             deploy?: "CREATED" | "DEAD" | "EXITED" | "PAUSED" | "REMOVING" | "RESTARTING" | "RUNNING";
         };
-        UpdateRunStatusResponse: {
+        UpdateRunStatusResponse_Output: {
             /** @enum {string} */
             message: "ok";
         };
-        ApiKeyResponse: {
+        ApiKeyResponse_Output: {
             api_key?: string | null;
             id?: string | null;
             /** @enum {string|null} */
@@ -2546,7 +2930,7 @@ export interface components {
             /** Format: date-time */
             updated_at?: string | null;
         };
-        LegacyApiKeysResponse: {
+        LegacyApiKeysResponse_Output: {
             enabled: boolean;
         };
         /** @example {
@@ -2609,35 +2993,37 @@ export interface components {
              */
             notify_url?: string;
         };
-        UpdateCustomHostnameResponse: {
+        /** @description Any JSON-serializable value */
+        JsonValue_Output: unknown;
+        UpdateCustomHostnameResponse_Output: {
             /** @enum {string} */
             status: "1_not_started" | "2_initiated" | "3_challenge_verified" | "4_origin_setup_completed" | "5_services_reconfigured";
-            custom_hostname: string;
+            custom_hostname?: string;
             data: {
                 success: boolean;
-                errors: unknown[];
-                messages: unknown[];
+                errors: components["schemas"]["JsonValue_Output"][];
+                messages: components["schemas"]["JsonValue_Output"][];
                 result: {
                     id: string;
                     hostname: string;
-                    ssl: {
-                        status: string;
-                        validation_records: {
-                            txt_name: string;
-                            txt_value: string;
+                    ssl?: {
+                        status?: string;
+                        validation_records?: {
+                            txt_name?: string;
+                            txt_value?: string;
                         }[];
                         validation_errors?: {
                             message: string;
                         }[];
                     };
-                    ownership_verification: {
-                        type: string;
-                        name: string;
-                        value: string;
+                    ownership_verification?: {
+                        type?: string;
+                        name?: string;
+                        value?: string;
                     };
-                    custom_origin_server: string;
+                    custom_origin_server?: string;
                     verification_errors?: string[];
-                    status: string;
+                    status?: string;
                 };
             };
         };
@@ -2647,16 +3033,6 @@ export interface components {
         UpdateCustomHostnameBody: {
             custom_hostname: string;
         };
-        JitStateResponse: {
-            /** @enum {string} */
-            state: "enabled" | "disabled";
-            appliedSuccessfully?: boolean;
-        } | {
-            /** @enum {string} */
-            state: "unavailable";
-            /** @enum {string} */
-            unavailableReason: "manual_migration_required" | "postgres_upgrade_required" | "temporarily_unavailable";
-        };
         /** @example {
          *       "state": "enabled"
          *     } */
@@ -2664,10 +3040,10 @@ export interface components {
             /** @enum {string} */
             state: "enabled" | "disabled";
         };
-        NetworkBanResponse: {
+        NetworkBanResponse_Output: {
             banned_ipv4_addresses: string[];
         };
-        NetworkBanResponseEnriched: {
+        NetworkBanResponseEnriched_Output: {
             banned_ipv4_addresses: {
                 banned_address: string;
                 identifier: string;
@@ -2687,13 +3063,23 @@ export interface components {
              * @description Include requester's public IP in the list of addresses to unban.
              * @default false
              */
-            requester_ip: boolean;
+            requester_ip?: boolean;
             identifier?: string;
         };
-        NetworkRestrictionsResponse: {
+        NetworkRestrictionsResponse_Output: {
             /** @enum {string} */
             entitlement: "disallowed" | "allowed";
-            /** @description At any given point in time, this is the config that the user has requested be applied to their project. The `status` field indicates if it has been applied to the project, or is pending. When an updated config is received, the applied config is moved to `old_config`. */
+            /**
+             * @description At any given point in time, this is the config that the user has requested be applied to their project. The `status` field indicates if it has been applied to the project, or is pending. When an updated config is received, the applied config is moved to `old_config`.
+             * @example {
+             *       "dbAllowedCidrs": [
+             *         "203.0.113.0/24"
+             *       ],
+             *       "dbAllowedCidrsV6": [
+             *         "2001:db8::/32"
+             *       ]
+             *     }
+             */
             config: {
                 dbAllowedCidrs?: string[];
                 dbAllowedCidrsV6?: string[];
@@ -2713,6 +3099,26 @@ export interface components {
                 dbAllowedCidrs?: string[];
                 dbAllowedCidrsV6?: string[];
             };
+            /**
+             * @description Present when a change that was never applied is waiting for review. `config` is the list the project enforces. Apply or reject the change with `POST /v1/projects/{ref}/network-restrictions/review`; submitting a new config also replaces it.
+             * @example {
+             *       "dbAllowedCidrs": [
+             *         "203.0.113.0/24"
+             *       ],
+             *       "dbAllowedCidrsV6": [
+             *         "2001:db8::/32"
+             *       ]
+             *     }
+             */
+            pending_config?: {
+                dbAllowedCidrs?: string[];
+                dbAllowedCidrsV6?: string[];
+            };
+            /**
+             * Format: date-time
+             * @description When the change in `pending_config` was requested. Send it as `requested_at` to the review endpoint.
+             */
+            pending_requested_at?: string;
             /** @enum {string} */
             status: "stored" | "applied";
             /** Format: date-time */
@@ -2754,7 +3160,7 @@ export interface components {
                 dbAllowedCidrsV6?: string[];
             };
         };
-        NetworkRestrictionsV2Response: {
+        NetworkRestrictionsV2Response_Output: {
             /** @enum {string} */
             entitlement: "disallowed" | "allowed";
             /** @description At any given point in time, this is the config that the user has requested be applied to their project. The `status` field indicates if it has been applied to the project, or is pending. When an updated config is received, the applied config is moved to `old_config`. */
@@ -2780,21 +3186,48 @@ export interface components {
             /** @enum {string} */
             status: "stored" | "applied";
         };
-        PgsodiumConfigResponse: {
+        /** @example {
+         *       "action": "apply",
+         *       "requested_at": "2026-10-21T20:31:51.116+00:00"
+         *     } */
+        NetworkRestrictionsReviewRequest: {
+            /**
+             * @description `apply` replaces the enforced list with the pending one and applies it. `reject` discards the pending one and keeps the enforced list.
+             * @enum {string}
+             */
+            action: "apply" | "reject";
+            /**
+             * Format: date-time
+             * @description The `pending_requested_at` of the change being reviewed. Only that change is resolved: if another one has replaced it, the request gets a 409.
+             */
+            requested_at: string;
+        };
+        /** @example {
+         *       "root_key": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+         *     } */
+        PgsodiumConfigResponse_Output: {
+            /** @description The pgsodium root key: 32 bytes, hex-encoded (64 characters). */
             root_key: string;
         };
         /** @example {
-         *       "root_key": "MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY="
+         *       "root_key": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
          *     } */
         UpdatePgsodiumConfigBody: {
+            /** @description The pgsodium root key: 32 bytes, hex-encoded (64 characters). */
             root_key: string;
         };
-        PostgrestConfigWithJWTSecretResponse: {
+        PostgrestConfigWithJWTSecretResponse_Output: {
             db_schema: string;
             max_rows: number;
             db_extra_search_path: string;
             /** @description If `null`, the value is automatically configured based on compute size. */
             db_pool: number | null;
+            /** @description If `null`, the value is automatically configured to 10. */
+            db_pool_acquisition_timeout: number | null;
+            /** @description If `null`, the value is automatically configured to 1800. */
+            db_pool_max_lifetime: number | null;
+            /** @description If `null`, the value is automatically configured to 30. */
+            db_pool_max_idletime: number | null;
             jwt_secret?: string;
         };
         /** @example {
@@ -2807,15 +3240,24 @@ export interface components {
             db_schema?: string;
             max_rows?: number;
             db_pool?: number;
+            db_pool_acquisition_timeout?: number;
+            db_pool_max_lifetime?: number;
+            db_pool_max_idletime?: number;
         };
-        V1PostgrestConfigResponse: {
+        V1PostgrestConfigResponse_Output: {
             db_schema: string;
             max_rows: number;
             db_extra_search_path: string;
             /** @description If `null`, the value is automatically configured based on compute size. */
             db_pool: number | null;
+            /** @description If `null`, the value is automatically configured to 10. */
+            db_pool_acquisition_timeout: number | null;
+            /** @description If `null`, the value is automatically configured to 1800. */
+            db_pool_max_lifetime: number | null;
+            /** @description If `null`, the value is automatically configured to 30. */
+            db_pool_max_idletime: number | null;
         };
-        V1ProjectRefResponse: {
+        V1ProjectRefResponse_Output: {
             id: number;
             ref: string;
             name: string;
@@ -2826,7 +3268,7 @@ export interface components {
         V1UpdateProjectBody: {
             name: string;
         };
-        SecretResponse: {
+        SecretResponse_Output: {
             name: string;
             value: string;
             updated_at?: string;
@@ -2850,7 +3292,7 @@ export interface components {
          *       "OPENAI_API_KEY"
          *     ] */
         DeleteSecretsBody: string[];
-        SslEnforcementResponse: {
+        SslEnforcementResponse_Output: {
             currentConfig: {
                 database: boolean;
             };
@@ -2866,10 +3308,10 @@ export interface components {
                 database: boolean;
             };
         };
-        TypescriptResponse: {
+        TypescriptResponse_Output: {
             types: string;
         };
-        VanitySubdomainConfigResponse: {
+        VanitySubdomainConfigResponse_Output: {
             /** @enum {string} */
             status: "not-used" | "custom-domain-used" | "active";
             custom_domain?: string;
@@ -2880,10 +3322,10 @@ export interface components {
         VanitySubdomainBody: {
             vanity_subdomain: string;
         };
-        SubdomainAvailabilityResponse: {
+        SubdomainAvailabilityResponse_Output: {
             available: boolean;
         };
-        ActivateVanitySubdomainResponse: {
+        ActivateVanitySubdomainResponse_Output: {
             custom_domain: string;
         };
         /** @example {
@@ -2895,10 +3337,10 @@ export interface components {
             /** @enum {string} */
             release_channel?: "internal" | "alpha" | "beta" | "ga" | "withdrawn" | "preview";
         };
-        ProjectUpgradeInitiateResponse: {
+        ProjectUpgradeInitiateResponse_Output: {
             tracking_id: string;
         };
-        ProjectUpgradeEligibilityResponse: {
+        ProjectUpgradeEligibilityResponse_Output: {
             eligible: boolean;
             current_app_version: string;
             /** @enum {string} */
@@ -2962,7 +3404,6 @@ export interface components {
             } | {
                 /** @enum {string} */
                 type: "user_defined_objects_in_internal_schemas";
-                /** @enum {string} */
                 obj_type: "table" | "function";
                 schema_name: string;
                 obj_name: string;
@@ -2972,14 +3413,40 @@ export interface components {
                 slot_name: string;
             } | {
                 /** @enum {string} */
+                type: "table_using_reg_type";
+                schema_name: string;
+                table_name: string;
+                column_name: string;
+                type_name: string;
+            } | {
+                /** @enum {string} */
                 type: "x86_architecture";
+            } | {
+                /** @enum {string} */
+                type: "project_hibernating";
+            })[];
+            warnings: ({
+                /** @enum {string} */
+                type: "pg_graphql_introspection_change";
+            } | {
+                /** @enum {string} */
+                type: "ltree_reindex_required";
+            } | {
+                /** @enum {string} */
+                type: "operator_estimator_gate";
+            } | {
+                /** @enum {string} */
+                type: "btree_gist_nan_reindex";
+            } | {
+                /** @enum {string} */
+                type: "collation_reindex_required";
             })[];
         };
-        DatabaseUpgradeStatusResponse: {
+        DatabaseUpgradeStatusResponse_Output: {
             databaseUpgradeStatus: {
                 initiated_at: string;
                 latest_status_at: string;
-                target_version: number;
+                target_version: string;
                 /** @enum {string} */
                 error?: "1_upgraded_instance_launch_failed" | "2_volume_detachchment_from_upgraded_instance_failed" | "3_volume_attachment_to_original_instance_failed" | "4_data_upgrade_initiation_failed" | "5_data_upgrade_completion_failed" | "6_volume_detachchment_from_original_instance_failed" | "7_volume_attachment_to_upgraded_instance_failed" | "8_upgrade_completion_failed" | "9_post_physical_backup_failed";
                 /** @enum {string} */
@@ -2987,7 +3454,7 @@ export interface components {
                 status: number;
             } | null;
         };
-        ReadOnlyStatusResponse: {
+        ReadOnlyStatusResponse_Output: {
             enabled: boolean;
             override_enabled: boolean;
             override_active_until: string;
@@ -3008,7 +3475,7 @@ export interface components {
         RemoveReadReplicaBody: {
             database_identifier: string;
         };
-        V1ServiceHealthResponse: {
+        V1ServiceHealthResponse_Output: {
             /** @enum {string} */
             name: "auth" | "db" | "db_postgres_user" | "pooler" | "realtime" | "rest" | "storage" | "pg_bouncer";
             /**
@@ -3037,14 +3504,14 @@ export interface components {
             };
             error?: string;
         };
-        SigningKeyResponse: {
+        SigningKeyResponse_Output: {
             /** Format: uuid */
             id: string;
             /** @enum {string} */
             algorithm: "EdDSA" | "ES256" | "RS256" | "HS256";
             /** @enum {string} */
             status: "in_use" | "previously_used" | "revoked" | "standby";
-            public_jwk?: unknown;
+            public_jwk: unknown;
             /** Format: date-time */
             created_at: string;
             /** Format: date-time */
@@ -3128,7 +3595,7 @@ export interface components {
                 k: string;
             };
         };
-        SigningKeysResponse: {
+        SigningKeysResponse_Output: {
             keys: {
                 /** Format: uuid */
                 id: string;
@@ -3136,7 +3603,7 @@ export interface components {
                 algorithm: "EdDSA" | "ES256" | "RS256" | "HS256";
                 /** @enum {string} */
                 status: "in_use" | "previously_used" | "revoked" | "standby";
-                public_jwk?: unknown;
+                public_jwk: unknown;
                 /** Format: date-time */
                 created_at: string;
                 /** Format: date-time */
@@ -3150,7 +3617,7 @@ export interface components {
             /** @enum {string} */
             status: "in_use" | "previously_used" | "revoked" | "standby";
         };
-        AuthConfigResponse: {
+        AuthConfigResponse_Output: {
             api_max_request_duration: number | null;
             db_max_pool_size: number | null;
             /** @enum {string|null} */
@@ -3344,12 +3811,14 @@ export interface components {
             saml_external_url: string | null;
             saml_allow_encrypted_assertions: boolean | null;
             security_sb_forwarded_for_enabled: boolean | null;
+            external_email_magic_link_disabled: boolean | null;
             security_captcha_enabled: boolean | null;
             /** @enum {string|null} */
             security_captcha_provider: "turnstile" | "hcaptcha" | null;
             security_captcha_secret: string | null;
             security_manual_linking_enabled: boolean | null;
             security_refresh_token_reuse_interval: number | null;
+            security_update_password_require_current_password: boolean | null;
             security_update_password_require_reauthentication: boolean | null;
             sessions_inactivity_timeout: number | null;
             sessions_single_per_user: boolean | null;
@@ -3455,11 +3924,14 @@ export interface components {
             saml_enabled?: boolean | null;
             saml_external_url?: string | null;
             security_sb_forwarded_for_enabled?: boolean | null;
+            external_email_magic_link_disabled?: boolean;
             security_captcha_enabled?: boolean | null;
             /** @enum {string|null} */
             security_captcha_provider?: "turnstile" | "hcaptcha" | null;
             security_captcha_secret?: string | null;
+            /** @description Session timebox in hours. Maximum 8760 hours (1 year). */
             sessions_timebox?: number | null;
+            /** @description Session inactivity timeout in hours. Maximum 8760 hours (1 year). */
             sessions_inactivity_timeout?: number | null;
             sessions_single_per_user?: boolean | null;
             sessions_tags?: string | null;
@@ -3478,6 +3950,9 @@ export interface components {
             password_required_characters?: "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ:0123456789" | "abcdefghijklmnopqrstuvwxyz:ABCDEFGHIJKLMNOPQRSTUVWXYZ:0123456789" | "abcdefghijklmnopqrstuvwxyz:ABCDEFGHIJKLMNOPQRSTUVWXYZ:0123456789:!@#$%^&*()_+-=[]{};'\\\\:\"|<>?,./`~" | "" | null;
             security_manual_linking_enabled?: boolean | null;
             security_update_password_require_reauthentication?: boolean | null;
+            /** @description Require the user's current password when updating their password. */
+            security_update_password_require_current_password?: boolean | null;
+            /** @description Refresh token reuse interval in seconds. Maximum 300 seconds (5 minutes). */
             security_refresh_token_reuse_interval?: number | null;
             mailer_otp_exp?: number;
             mailer_otp_length?: number | null;
@@ -3651,7 +4126,7 @@ export interface components {
             jwks_url?: string;
             custom_jwks?: unknown;
         };
-        ThirdPartyAuth: {
+        ThirdPartyAuth_Output: {
             /** Format: uuid */
             id: string;
             type: string;
@@ -3663,7 +4138,7 @@ export interface components {
             updated_at: string;
             resolved_at?: string | null;
         };
-        GetProjectAvailableRestoreVersionsResponse: {
+        GetProjectAvailableRestoreVersionsResponse_Output: {
             available_versions: {
                 version: string;
                 /** @enum {string} */
@@ -3672,12 +4147,12 @@ export interface components {
                 postgres_engine: "13" | "14" | "15" | "17" | "17-oriole";
             }[];
         };
-        ListProjectAddonsResponse: {
+        ListProjectAddonsResponse_Output: {
             selected_addons: {
                 /** @enum {string} */
-                type: "custom_domain" | "compute_instance" | "pitr" | "ipv4" | "auth_mfa_phone" | "auth_mfa_web_authn" | "log_drain";
+                type: "custom_domain" | "compute_instance" | "pitr" | "ipv4" | "auth_mfa_phone" | "auth_mfa_web_authn" | "log_drain" | "etl_pipeline";
                 variant: {
-                    id: ("ci_micro" | "ci_small" | "ci_medium" | "ci_large" | "ci_xlarge" | "ci_2xlarge" | "ci_4xlarge" | "ci_8xlarge" | "ci_12xlarge" | "ci_16xlarge" | "ci_24xlarge" | "ci_24xlarge_optimized_cpu" | "ci_24xlarge_optimized_memory" | "ci_24xlarge_high_memory" | "ci_48xlarge" | "ci_48xlarge_optimized_cpu" | "ci_48xlarge_optimized_memory" | "ci_48xlarge_high_memory") | "cd_default" | ("pitr_7" | "pitr_14" | "pitr_28") | "ipv4_default" | "auth_mfa_phone_default" | "auth_mfa_web_authn_default" | "log_drain_default";
+                    id: ("ci_micro" | "ci_small" | "ci_medium" | "ci_large" | "ci_xlarge" | "ci_2xlarge" | "ci_4xlarge" | "ci_8xlarge" | "ci_12xlarge" | "ci_16xlarge" | "ci_24xlarge" | "ci_24xlarge_optimized_cpu" | "ci_24xlarge_optimized_memory" | "ci_24xlarge_high_memory" | "ci_48xlarge" | "ci_48xlarge_optimized_cpu" | "ci_48xlarge_optimized_memory" | "ci_48xlarge_high_memory") | "cd_default" | ("pitr_7" | "pitr_14" | "pitr_28") | "ipv4_default" | "auth_mfa_phone_default" | "auth_mfa_web_authn_default" | "log_drain_default" | "etl_pipeline_default";
                     name: string;
                     price: {
                         description: string;
@@ -3687,16 +4162,15 @@ export interface components {
                         interval: "monthly" | "hourly";
                         amount: number;
                     };
-                    /** @description Any JSON-serializable value */
-                    meta?: unknown;
+                    meta?: components["schemas"]["JsonValue_Output"];
                 };
             }[];
             available_addons: {
                 /** @enum {string} */
-                type: "custom_domain" | "compute_instance" | "pitr" | "ipv4" | "auth_mfa_phone" | "auth_mfa_web_authn" | "log_drain";
+                type: "custom_domain" | "compute_instance" | "pitr" | "ipv4" | "auth_mfa_phone" | "auth_mfa_web_authn" | "log_drain" | "etl_pipeline";
                 name: string;
                 variants: {
-                    id: ("ci_micro" | "ci_small" | "ci_medium" | "ci_large" | "ci_xlarge" | "ci_2xlarge" | "ci_4xlarge" | "ci_8xlarge" | "ci_12xlarge" | "ci_16xlarge" | "ci_24xlarge" | "ci_24xlarge_optimized_cpu" | "ci_24xlarge_optimized_memory" | "ci_24xlarge_high_memory" | "ci_48xlarge" | "ci_48xlarge_optimized_cpu" | "ci_48xlarge_optimized_memory" | "ci_48xlarge_high_memory") | "cd_default" | ("pitr_7" | "pitr_14" | "pitr_28") | "ipv4_default" | "auth_mfa_phone_default" | "auth_mfa_web_authn_default" | "log_drain_default";
+                    id: ("ci_micro" | "ci_small" | "ci_medium" | "ci_large" | "ci_xlarge" | "ci_2xlarge" | "ci_4xlarge" | "ci_8xlarge" | "ci_12xlarge" | "ci_16xlarge" | "ci_24xlarge" | "ci_24xlarge_optimized_cpu" | "ci_24xlarge_optimized_memory" | "ci_24xlarge_high_memory" | "ci_48xlarge" | "ci_48xlarge_optimized_cpu" | "ci_48xlarge_optimized_memory" | "ci_48xlarge_high_memory") | "cd_default" | ("pitr_7" | "pitr_14" | "pitr_28") | "ipv4_default" | "auth_mfa_phone_default" | "auth_mfa_web_authn_default" | "log_drain_default" | "etl_pipeline_default";
                     name: string;
                     price: {
                         description: string;
@@ -3706,8 +4180,7 @@ export interface components {
                         interval: "monthly" | "hourly";
                         amount: number;
                     };
-                    /** @description Any JSON-serializable value */
-                    meta?: unknown;
+                    meta?: components["schemas"]["JsonValue_Output"];
                 }[];
             }[];
         };
@@ -3718,16 +4191,16 @@ export interface components {
         ApplyProjectAddonBody: {
             addon_variant: ("ci_micro" | "ci_small" | "ci_medium" | "ci_large" | "ci_xlarge" | "ci_2xlarge" | "ci_4xlarge" | "ci_8xlarge" | "ci_12xlarge" | "ci_16xlarge" | "ci_24xlarge" | "ci_24xlarge_optimized_cpu" | "ci_24xlarge_optimized_memory" | "ci_24xlarge_high_memory" | "ci_48xlarge" | "ci_48xlarge_optimized_cpu" | "ci_48xlarge_optimized_memory" | "ci_48xlarge_high_memory") | "cd_default" | ("pitr_7" | "pitr_14" | "pitr_28") | "ipv4_default";
             /** @enum {string} */
-            addon_type: "custom_domain" | "compute_instance" | "pitr" | "ipv4" | "auth_mfa_phone" | "auth_mfa_web_authn" | "log_drain";
+            addon_type: "custom_domain" | "compute_instance" | "pitr" | "ipv4" | "auth_mfa_phone" | "auth_mfa_web_authn" | "log_drain" | "etl_pipeline";
         };
-        ProjectClaimTokenResponse: {
+        ProjectClaimTokenResponse_Output: {
             token_alias: string;
             expires_at: string;
             created_at: string;
             /** Format: uuid */
             created_by: string;
         };
-        CreateProjectClaimTokenResponse: {
+        CreateProjectClaimTokenResponse_Output: {
             token: string;
             token_alias: string;
             expires_at: string;
@@ -3735,16 +4208,16 @@ export interface components {
             /** Format: uuid */
             created_by: string;
         };
-        V1ProjectAdvisorsResponse: {
+        V1ProjectAdvisorsResponse_Output: {
             lints: {
                 /** @enum {string} */
-                name: "unindexed_foreign_keys" | "auth_users_exposed" | "auth_rls_initplan" | "no_primary_key" | "unused_index" | "multiple_permissive_policies" | "policy_exists_rls_disabled" | "rls_enabled_no_policy" | "duplicate_index" | "security_definer_view" | "function_search_path_mutable" | "rls_disabled_in_public" | "extension_in_public" | "rls_references_user_metadata" | "materialized_view_in_api" | "foreign_table_in_api" | "unsupported_reg_types" | "auth_otp_long_expiry" | "auth_otp_short_length" | "ssl_not_enforced" | "network_restrictions_not_set" | "password_requirements_min_length" | "pitr_not_enabled" | "auth_leaked_password_protection" | "auth_insufficient_mfa_options" | "auth_password_policy_missing" | "leaked_service_key" | "no_backup_admin" | "vulnerable_postgres_version";
+                name: "unindexed_foreign_keys" | "auth_users_exposed" | "auth_rls_initplan" | "no_primary_key" | "unused_index" | "multiple_permissive_policies" | "policy_exists_rls_disabled" | "rls_enabled_no_policy" | "duplicate_index" | "security_definer_view" | "function_search_path_mutable" | "rls_disabled_in_public" | "extension_in_public" | "rls_references_user_metadata" | "materialized_view_in_api" | "foreign_table_in_api" | "unsupported_reg_types" | "auth_otp_long_expiry" | "auth_otp_short_length" | "ssl_not_enforced" | "log_connections_not_enabled" | "network_restrictions_not_set" | "password_requirements_min_length" | "pitr_not_enabled" | "auth_leaked_password_protection" | "auth_insufficient_mfa_options" | "auth_password_policy_missing" | "leaked_service_key" | "no_backup_admin" | "vulnerable_postgres_version" | "db_not_reachable" | "db_connection_failing" | "db_connection_limit_reached" | "instance_telemetry_lost" | "instance_db_down" | "instance_alert_firing" | "log_data_api_error_rate_high" | "log_auth_error_rate_high" | "log_storage_error_rate_high" | "log_edge_function_error_rate_high" | "realtime_authorization_timeouts" | "realtime_postgres_changes_spike" | "realtime_concurrent_users_near_limit" | "project_not_active" | "advisor_check_unavailable";
                 title: string;
                 /** @enum {string} */
                 level: "ERROR" | "WARN" | "INFO";
                 /** @enum {string} */
                 facing: "EXTERNAL";
-                categories: ("PERFORMANCE" | "SECURITY")[];
+                categories: ("PERFORMANCE" | "SECURITY" | "HEALTH")[];
                 description: string;
                 detail: string;
                 remediation: string;
@@ -3753,14 +4226,16 @@ export interface components {
                     name?: string;
                     entity?: string;
                     /** @enum {string} */
-                    type?: "table" | "view" | "auth" | "function" | "extension" | "compliance";
+                    type?: "table" | "view" | "materialized view" | "foreign table" | "auth" | "function" | "extension" | "compliance" | "health";
                     fkey_name?: string;
                     fkey_columns?: number[];
                 };
                 cache_key: string;
+                /** Format: date-time */
+                observed_at?: string;
             }[];
         };
-        AnalyticsResponse: {
+        AnalyticsResponse_Output: {
             result?: unknown[];
             error?: string | {
                 code: number;
@@ -3775,9 +4250,38 @@ export interface components {
                 status: string;
             };
         };
-        V1GetUsageApiCountResponse: {
+        /**
+         * @description Request body for searching project logs with POST body
+         * @example {
+         *       "sql": "select event_message from edge_logs limit 10",
+         *       "iso_timestamp_start": "2025-03-01T00:00:00Z",
+         *       "iso_timestamp_end": "2025-03-01T23:59:59Z"
+         *     }
+         */
+        V1PostProjectLogsBody: {
+            /**
+             * @description Custom SQL query to execute on the logs. See [querying logs](https://supabase.com/docs/guides/monitoring-and-debugging/logs#querying-with-the-logs-explorer) for more details.
+             * @example select event_message from edge_logs limit 10
+             */
+            sql?: string;
+            /**
+             * @description Custom LQL query to execute on the logs. See [querying logs](https://supabase.com/docs/guides/monitoring-and-debugging/logs#querying-with-the-logs-explorer) for more details.
+             * @example s:event_message
+             */
+            lql?: string;
+            /**
+             * Format: date-time
+             * @example 2025-03-01T00:00:00Z
+             */
+            iso_timestamp_start?: string;
+            /**
+             * Format: date-time
+             * @example 2025-03-01T23:59:59Z
+             */
+            iso_timestamp_end?: string;
+        };
+        V1GetUsageApiCountResponse_Output: {
             result?: {
-                /** Format: date-time */
                 timestamp: string;
                 total_auth_requests: number;
                 total_realtime_requests: number;
@@ -3797,7 +4301,7 @@ export interface components {
                 status: string;
             };
         };
-        V1GetUsageApiRequestsCountResponse: {
+        V1GetUsageApiRequestsCountResponse_Output: {
             result?: {
                 count: number;
             }[];
@@ -3820,17 +4324,17 @@ export interface components {
         CreateRoleBody: {
             read_only: boolean;
         };
-        CreateRoleResponse: {
+        CreateRoleResponse_Output: {
             role: string;
             password: string;
             /** Format: int64 */
             ttl_seconds: number;
         };
-        DeleteRolesResponse: {
+        DeleteRolesResponse_Output: {
             /** @enum {string} */
             message: "ok";
         };
-        V1ListMigrationsResponse: {
+        V1ListMigrationsResponse_Output: {
             version: string;
             name?: string;
         }[];
@@ -3854,7 +4358,7 @@ export interface components {
             name?: string;
             rollback?: string;
         };
-        V1GetMigrationResponse: {
+        V1GetMigrationResponse_Output: {
             version: string;
             name?: string;
             statements?: string[];
@@ -3872,31 +4376,41 @@ export interface components {
         };
         /** @example {
          *       "query": "select * from pg_stat_activity limit 1;",
-         *       "read_only": true
+         *       "read_only": true,
+         *       "disable_statement_timeout": false
          *     } */
         V1RunQueryBody: {
             query: string;
             parameters?: unknown[];
             read_only?: boolean;
+            /**
+             * @description Disable statement timeout for the query. Role-based or global timeout
+             *             still apply https://supabase.com/docs/guides/database/postgres/timeouts
+             * @default true
+             */
+            disable_statement_timeout?: boolean;
         };
         /** @example {
-         *       "query": "select * from pg_stat_activity limit 1;"
+         *       "query": "select * from pg_stat_activity limit 1;",
+         *       "disable_statement_timeout": false
          *     } */
         V1ReadOnlyQueryBody: {
             query: string;
             parameters?: unknown[];
+            /**
+             * @description Disable statement timeout for the query. Role-based or global timeout
+             *             still apply https://supabase.com/docs/guides/database/postgres/timeouts
+             * @default true
+             */
+            disable_statement_timeout?: boolean;
         };
-        GetProjectDbMetadataResponse: {
-            databases: ({
+        GetProjectDbMetadataResponse_Output: {
+            databases: {
                 name: string;
-                schemas: ({
+                schemas: {
                     name: string;
-                } & {
-                    [key: string]: unknown;
-                })[];
-            } & {
-                [key: string]: unknown;
-            })[];
+                }[];
+            }[];
         };
         /** @example {
          *       "password": "correct-horse-battery-staple"
@@ -3904,20 +4418,22 @@ export interface components {
         V1UpdatePasswordBody: {
             password: string;
         };
-        V1UpdatePasswordResponse: {
+        V1UpdatePasswordResponse_Output: {
             message: string;
         };
-        JitAccessResponse: {
+        JitAccessResponse_Output: {
             /** Format: uuid */
-            user_id: string;
+            user_id?: string;
             user_roles: {
                 role: string;
                 expires_at?: number;
                 allowed_networks?: {
                     allowed_cidrs?: {
+                        /** Format: cidrv4 */
                         cidr: string;
                     }[];
                     allowed_cidrs_v6?: {
+                        /** Format: cidrv6 */
                         cidr: string;
                     }[];
                 };
@@ -3932,41 +4448,70 @@ export interface components {
             role: string;
             rhost: string;
         };
-        JitAuthorizeAccessResponse: {
+        JitAuthorizeAccessResponse_Output: {
             /** Format: uuid */
-            user_id: string;
+            user_id?: string;
+            act?: string;
             user_role: {
                 role: string;
                 expires_at?: number;
                 allowed_networks?: {
                     allowed_cidrs?: {
+                        /** Format: cidrv4 */
                         cidr: string;
                     }[];
                     allowed_cidrs_v6?: {
+                        /** Format: cidrv6 */
                         cidr: string;
                     }[];
                 };
                 branches_only?: boolean;
             };
         };
-        JitListAccessResponse: {
-            items: {
+        JitListAccessResponse_Output: {
+            items: ({
                 /** Format: uuid */
                 user_id: string;
+                primary_email: string | null;
+                invite_id: null;
+                expires_at: null;
                 user_roles: {
                     role: string;
                     expires_at?: number;
                     allowed_networks?: {
                         allowed_cidrs?: {
+                            /** Format: cidrv4 */
                             cidr: string;
                         }[];
                         allowed_cidrs_v6?: {
+                            /** Format: cidrv6 */
                             cidr: string;
                         }[];
                     };
                     branches_only?: boolean;
                 }[];
-            }[];
+            } | {
+                user_id: null;
+                primary_email: string;
+                /** Format: uuid */
+                invite_id: string;
+                expires_at: string;
+                user_roles: {
+                    role: string;
+                    expires_at?: number;
+                    allowed_networks?: {
+                        allowed_cidrs?: {
+                            /** Format: cidrv4 */
+                            cidr: string;
+                        }[];
+                        allowed_cidrs_v6?: {
+                            /** Format: cidrv6 */
+                            cidr: string;
+                        }[];
+                    };
+                    branches_only?: boolean;
+                }[];
+            })[];
         };
         /** @example {
          *       "user_id": "55555555-5555-4555-8555-555555555555",
@@ -3993,16 +4538,84 @@ export interface components {
                 expires_at?: number;
                 allowed_networks?: {
                     allowed_cidrs?: {
+                        /** Format: cidrv4 */
                         cidr: string;
                     }[];
                     allowed_cidrs_v6?: {
+                        /** Format: cidrv6 */
                         cidr: string;
                     }[];
                 };
                 branches_only?: boolean;
             }[];
         };
-        FunctionResponse: {
+        /** @example {
+         *       "email": "external-user@somedomain.xyz",
+         *       "roles": [
+         *         {
+         *           "role": "postgres",
+         *           "expires_at": 1740787200,
+         *           "allowed_networks": {
+         *             "allowed_cidrs": [
+         *               {
+         *                 "cidr": "203.0.113.0/24"
+         *               }
+         *             ]
+         *           },
+         *           "branches_only": false
+         *         }
+         *       ]
+         *     } */
+        InviteExternalUserJitAccessBody: {
+            /** Format: email */
+            email: string;
+            roles: {
+                role: string;
+                expires_at?: number;
+                allowed_networks?: {
+                    allowed_cidrs?: {
+                        /** Format: cidrv4 */
+                        cidr: string;
+                    }[];
+                    allowed_cidrs_v6?: {
+                        /** Format: cidrv6 */
+                        cidr: string;
+                    }[];
+                };
+                branches_only?: boolean;
+            }[];
+        };
+        InviteExternalUserJitResponse_Output: {
+            /** Format: email */
+            email: string;
+            /** Format: uuid */
+            invite_id: string;
+            user_roles: {
+                role: string;
+                expires_at?: number;
+                allowed_networks?: {
+                    allowed_cidrs?: {
+                        /** Format: cidrv4 */
+                        cidr: string;
+                    }[];
+                    allowed_cidrs_v6?: {
+                        /** Format: cidrv6 */
+                        cidr: string;
+                    }[];
+                };
+                branches_only?: boolean;
+            }[];
+        };
+        /** @example {
+         *       "email": "external-user@somedomain.xyz",
+         *       "token": ""
+         *     } */
+        AcceptInviteExternalUserJitAccessBody: {
+            /** Format: email */
+            email: string;
+            token: string;
+        };
+        FunctionResponse_Output: {
             id: string;
             slug: string;
             name: string;
@@ -4057,7 +4670,7 @@ export interface components {
             import_map_path?: string;
             ezbr_sha256?: string;
         }[];
-        BulkUpdateFunctionResponse: {
+        BulkUpdateFunctionResponse_Output: {
             functions: {
                 id: string;
                 slug: string;
@@ -4087,7 +4700,7 @@ export interface components {
          *       }
          *     } */
         FunctionDeployBody: {
-            file?: string[];
+            file: string[];
             metadata: {
                 entrypoint_path: string;
                 import_map_path?: string;
@@ -4096,7 +4709,7 @@ export interface components {
                 name?: string;
             };
         };
-        DeployFunctionResponse: {
+        DeployFunctionResponse_Output: {
             id: string;
             slug: string;
             name: string;
@@ -4113,7 +4726,7 @@ export interface components {
             import_map_path?: string;
             ezbr_sha256?: string;
         };
-        FunctionSlugResponse: {
+        FunctionSlugResponse_Output: {
             id: string;
             slug: string;
             name: string;
@@ -4136,12 +4749,45 @@ export interface components {
          *       "body": "Deno.serve(() => new Response('Hello again!'))",
          *       "verify_jwt": true
          *     } */
-        V1UpdateFunctionBody: {
+        V1UpdateFunctionBodyJson: {
             name?: string;
             body?: string;
             verify_jwt?: boolean;
         };
-        V1StorageBucketResponse: {
+        /**
+         * Format: binary
+         * @description Raw Brotli-compressed ESZIP binary file.
+         *
+         *     **Validation requirements** - The file must start with the four magic bytes `EZBR` (hex: `45 5A 42 52`).
+         *     - The `ezbr_sha256` query parameter must contain the SHA-256 hash of the uploaded ESZIP payload.
+         *
+         *     **Example**
+         *     ```javascript
+         *     import { readFile } from 'node:fs/promises';
+         *     import { brotliCompress } from 'node:zlib';
+         *     import { promisify } from 'node:util';
+         *     import { createHash } from 'node:crypto';
+         *
+         *     const compress = promisify(brotliCompress);
+         *     const marker = Buffer.from('EZBR', 'ascii');
+         *
+         *     const file = await readFile('./function.eszip');
+         *     const compressed = await compress(file);
+         *
+         *     const payload = Buffer.concat([marker, compressed]);
+         *
+         *     const ezbr_sha256 = createHash('sha256')
+         *       .update(payload)
+         *       .digest('hex');
+         *
+         *     console.log(ezbr_sha256);
+         *     ```
+         *
+         *
+         * @example Binary Brotli-compressed ESZIP file
+         */
+        V1UpdateFunctionBodyEszip: string;
+        V1StorageBucketResponse_Output: {
             id: string;
             name: string;
             owner: string;
@@ -4149,7 +4795,7 @@ export interface components {
             updated_at: string;
             public: boolean;
         };
-        DiskResponse: {
+        DiskResponse_Output: {
             attributes: {
                 iops: number;
                 size_gb: number;
@@ -4186,7 +4832,7 @@ export interface components {
                 type: "io2";
             };
         };
-        DiskUtilMetricsResponse: {
+        DiskUtilMetricsResponse_Output: {
             timestamp: string;
             metrics: {
                 fs_size_bytes: number;
@@ -4194,7 +4840,7 @@ export interface components {
                 fs_used_bytes: number;
             };
         };
-        DiskAutoscaleConfig: {
+        DiskAutoscaleConfig_Output: {
             /** @description Growth percentage for disk autoscaling */
             growth_percent: number | null;
             /** @description Minimum increment size for disk autoscaling in GB */
@@ -4202,7 +4848,7 @@ export interface components {
             /** @description Maximum limit the disk size will grow to in GB */
             max_size_gb: number | null;
         };
-        StorageConfigResponse: {
+        StorageConfigResponse_Output: {
             /** Format: int64 */
             fileSizeLimit: number;
             features: {
@@ -4210,6 +4856,9 @@ export interface components {
                     enabled: boolean;
                 };
                 s3Protocol: {
+                    enabled: boolean;
+                };
+                purgeCache: {
                     enabled: boolean;
                 };
                 icebergCatalog: {
@@ -4227,13 +4876,13 @@ export interface components {
             capabilities: {
                 list_v2: boolean;
                 iceberg_catalog: boolean;
+                object_versioning: boolean;
             };
             external: {
                 /** @enum {string} */
                 upstreamTarget: "main" | "canary";
             };
-            migrationVersion: string;
-            databasePoolMode: string;
+            migrationVersion: string | null;
         };
         /** @example {
          *       "fileSizeLimit": 10485760,
@@ -4253,6 +4902,9 @@ export interface components {
                 s3Protocol?: {
                     enabled: boolean;
                 };
+                purgeCache?: {
+                    enabled: boolean;
+                };
                 icebergCatalog?: {
                     enabled: boolean;
                     maxNamespaces: number;
@@ -4270,7 +4922,7 @@ export interface components {
                 upstreamTarget: "main" | "canary";
             };
         };
-        V1PgbouncerConfigResponse: {
+        V1PgbouncerConfigResponse_Output: {
             default_pool_size?: number;
             ignore_startup_parameters?: string;
             max_client_conn?: number;
@@ -4282,7 +4934,7 @@ export interface components {
             query_wait_timeout?: number;
             reserve_pool_size?: number;
         };
-        SupavisorConfigResponse: {
+        SupavisorConfigResponse_Output: {
             identifier: string;
             /** @enum {string} */
             database_type: "PRIMARY" | "READ_REPLICA";
@@ -4311,17 +4963,35 @@ export interface components {
              */
             pool_mode?: "transaction" | "session";
         };
-        UpdateSupavisorConfigResponse: {
+        UpdateSupavisorConfigResponse_Output: {
             default_pool_size: number | null;
             pool_mode: string;
         };
-        PostgresConfigResponse: {
+        PostgresConfigResponse_Output: {
             effective_cache_size?: string;
             logical_decoding_work_mem?: string;
+            "pg_stat_statements.max"?: number;
+            "pg_net.batch_size"?: number;
+            autovacuum_max_workers?: number;
+            autovacuum_work_mem?: string;
+            "cron.log_statement"?: boolean;
+            /** @description Default unit: ms */
+            log_autovacuum_min_duration?: string;
+            log_checkpoints?: boolean;
+            log_connections?: boolean;
+            log_disconnections?: boolean;
+            log_duration?: boolean;
+            log_lock_waits?: boolean;
+            log_recovery_conflict_waits?: boolean;
+            log_replication_commands?: boolean;
+            /** @description Default unit: ms */
+            log_startup_progress_interval?: string;
+            log_temp_files?: string;
             maintenance_work_mem?: string;
             track_activity_query_size?: string;
             max_connections?: number;
             max_locks_per_transaction?: number;
+            max_logical_replication_workers?: number;
             max_parallel_maintenance_workers?: number;
             max_parallel_workers?: number;
             max_parallel_workers_per_gather?: number;
@@ -4329,6 +4999,7 @@ export interface components {
             max_slot_wal_keep_size?: string;
             max_standby_archive_delay?: string;
             max_standby_streaming_delay?: string;
+            max_sync_workers_per_subscription?: number;
             max_wal_size?: string;
             max_wal_senders?: number;
             max_worker_processes?: number;
@@ -4355,10 +5026,28 @@ export interface components {
         UpdatePostgresConfigBody: {
             effective_cache_size?: string;
             logical_decoding_work_mem?: string;
+            "pg_stat_statements.max"?: number;
+            "pg_net.batch_size"?: number;
+            autovacuum_max_workers?: number;
+            autovacuum_work_mem?: string;
+            "cron.log_statement"?: boolean;
+            /** @description Default unit: ms */
+            log_autovacuum_min_duration?: string;
+            log_checkpoints?: boolean;
+            log_connections?: boolean;
+            log_disconnections?: boolean;
+            log_duration?: boolean;
+            log_lock_waits?: boolean;
+            log_recovery_conflict_waits?: boolean;
+            log_replication_commands?: boolean;
+            /** @description Default unit: ms */
+            log_startup_progress_interval?: string;
+            log_temp_files?: string;
             maintenance_work_mem?: string;
             track_activity_query_size?: string;
             max_connections?: number;
             max_locks_per_transaction?: number;
+            max_logical_replication_workers?: number;
             max_parallel_maintenance_workers?: number;
             max_parallel_workers?: number;
             max_parallel_workers_per_gather?: number;
@@ -4366,6 +5055,7 @@ export interface components {
             max_slot_wal_keep_size?: string;
             max_standby_archive_delay?: string;
             max_standby_streaming_delay?: string;
+            max_sync_workers_per_subscription?: number;
             max_wal_size?: string;
             max_wal_senders?: number;
             max_worker_processes?: number;
@@ -4384,11 +5074,13 @@ export interface components {
             hot_standby_feedback?: boolean;
             restart_database?: boolean;
         };
-        RealtimeConfigResponse: {
+        RealtimeConfigResponse_Output: {
             /** @description Whether to only allow private channels */
             private_only: boolean | null;
             /** @description Sets connection pool size for Realtime Authorization */
             connection_pool: number | null;
+            /** @description Sets connection pool size used to create Postgres Changes subscriptions */
+            postgres_changes_pool: number | null;
             /** @description Sets maximum number of concurrent users rate limit */
             max_concurrent_users: number | null;
             /** @description Sets maximum number of events per second rate per channel limit */
@@ -4407,6 +5099,11 @@ export interface components {
             suspend: boolean | null;
             /** @description Whether to enable presence */
             presence_enabled: boolean;
+            /**
+             * Format: date-time
+             * @description If set, the Realtime service has been suspended by an admin.
+             */
+            admin_suspended_at: string | null;
         };
         /** @example {
          *       "private_only": false,
@@ -4418,6 +5115,8 @@ export interface components {
             private_only?: boolean;
             /** @description Sets connection pool size for Realtime Authorization */
             connection_pool?: number;
+            /** @description Sets connection pool size used to create Postgres Changes subscriptions */
+            postgres_changes_pool?: number;
             /** @description Sets maximum number of concurrent users rate limit */
             max_concurrent_users?: number;
             /** @description Sets maximum number of events per second rate per channel limit */
@@ -4471,18 +5170,26 @@ export interface components {
                     [key: string]: {
                         name?: string;
                         names?: string[];
-                        default?: Record<string, never> | number | string | boolean;
                         array?: boolean;
+                        default?: Record<string, never> | number | string | boolean;
                     };
                 };
             };
             /** @enum {string} */
             name_id_format?: "urn:oasis:names:tc:SAML:1.1:nameid-format:unspecified" | "urn:oasis:names:tc:SAML:2.0:nameid-format:transient" | "urn:oasis:names:tc:SAML:1.1:nameid-format:emailAddress" | "urn:oasis:names:tc:SAML:2.0:nameid-format:persistent";
+            /** @description When `true`, the provider's SAML ACS URL and entity ID are scoped to its own provider ID instead of the ones shared by all SAML providers in the project. The same signing key is still used. This cannot be changed once the provider is created. */
+            dedicated_scope?: boolean;
         };
-        CreateProviderResponse: {
+        CreateProviderResponse_Output: {
             id: string;
+            domains?: {
+                domain?: string;
+                created_at?: string;
+                updated_at?: string;
+            }[];
+            created_at?: string;
+            updated_at?: string;
             saml?: {
-                id: string;
                 entity_id: string;
                 metadata_url?: string;
                 metadata_xml?: string;
@@ -4491,28 +5198,27 @@ export interface components {
                         [key: string]: {
                             name?: string;
                             names?: string[];
-                            default?: Record<string, never> | number | string | boolean;
                             array?: boolean;
+                            default?: Record<string, never> | number | string | boolean;
                         };
                     };
                 };
                 /** @enum {string} */
                 name_id_format?: "urn:oasis:names:tc:SAML:1.1:nameid-format:unspecified" | "urn:oasis:names:tc:SAML:2.0:nameid-format:transient" | "urn:oasis:names:tc:SAML:1.1:nameid-format:emailAddress" | "urn:oasis:names:tc:SAML:2.0:nameid-format:persistent";
+                dedicated_scope?: boolean | null;
             };
-            domains?: {
-                id: string;
-                domain?: string;
-                created_at?: string;
-                updated_at?: string;
-            }[];
-            created_at?: string;
-            updated_at?: string;
         };
-        ListProvidersResponse: {
+        ListProvidersResponse_Output: {
             items: {
                 id: string;
+                domains?: {
+                    domain?: string;
+                    created_at?: string;
+                    updated_at?: string;
+                }[];
+                created_at?: string;
+                updated_at?: string;
                 saml?: {
-                    id: string;
                     entity_id: string;
                     metadata_url?: string;
                     metadata_xml?: string;
@@ -4521,28 +5227,27 @@ export interface components {
                             [key: string]: {
                                 name?: string;
                                 names?: string[];
-                                default?: Record<string, never> | number | string | boolean;
                                 array?: boolean;
+                                default?: Record<string, never> | number | string | boolean;
                             };
                         };
                     };
                     /** @enum {string} */
                     name_id_format?: "urn:oasis:names:tc:SAML:1.1:nameid-format:unspecified" | "urn:oasis:names:tc:SAML:2.0:nameid-format:transient" | "urn:oasis:names:tc:SAML:1.1:nameid-format:emailAddress" | "urn:oasis:names:tc:SAML:2.0:nameid-format:persistent";
+                    dedicated_scope?: boolean | null;
                 };
-                domains?: {
-                    id: string;
-                    domain?: string;
-                    created_at?: string;
-                    updated_at?: string;
-                }[];
+            }[];
+        };
+        GetProviderResponse_Output: {
+            id: string;
+            domains?: {
+                domain?: string;
                 created_at?: string;
                 updated_at?: string;
             }[];
-        };
-        GetProviderResponse: {
-            id: string;
+            created_at?: string;
+            updated_at?: string;
             saml?: {
-                id: string;
                 entity_id: string;
                 metadata_url?: string;
                 metadata_xml?: string;
@@ -4551,22 +5256,15 @@ export interface components {
                         [key: string]: {
                             name?: string;
                             names?: string[];
-                            default?: Record<string, never> | number | string | boolean;
                             array?: boolean;
+                            default?: Record<string, never> | number | string | boolean;
                         };
                     };
                 };
                 /** @enum {string} */
                 name_id_format?: "urn:oasis:names:tc:SAML:1.1:nameid-format:unspecified" | "urn:oasis:names:tc:SAML:2.0:nameid-format:transient" | "urn:oasis:names:tc:SAML:1.1:nameid-format:emailAddress" | "urn:oasis:names:tc:SAML:2.0:nameid-format:persistent";
+                dedicated_scope?: boolean | null;
             };
-            domains?: {
-                id: string;
-                domain?: string;
-                created_at?: string;
-                updated_at?: string;
-            }[];
-            created_at?: string;
-            updated_at?: string;
         };
         /** @example {
          *       "metadata_url": "https://sso.acme.com/metadata.xml",
@@ -4584,18 +5282,24 @@ export interface components {
                     [key: string]: {
                         name?: string;
                         names?: string[];
-                        default?: Record<string, never> | number | string | boolean;
                         array?: boolean;
+                        default?: Record<string, never> | number | string | boolean;
                     };
                 };
             };
             /** @enum {string} */
             name_id_format?: "urn:oasis:names:tc:SAML:1.1:nameid-format:unspecified" | "urn:oasis:names:tc:SAML:2.0:nameid-format:transient" | "urn:oasis:names:tc:SAML:1.1:nameid-format:emailAddress" | "urn:oasis:names:tc:SAML:2.0:nameid-format:persistent";
         };
-        UpdateProviderResponse: {
+        UpdateProviderResponse_Output: {
             id: string;
+            domains?: {
+                domain?: string;
+                created_at?: string;
+                updated_at?: string;
+            }[];
+            created_at?: string;
+            updated_at?: string;
             saml?: {
-                id: string;
                 entity_id: string;
                 metadata_url?: string;
                 metadata_xml?: string;
@@ -4604,27 +5308,25 @@ export interface components {
                         [key: string]: {
                             name?: string;
                             names?: string[];
-                            default?: Record<string, never> | number | string | boolean;
                             array?: boolean;
+                            default?: Record<string, never> | number | string | boolean;
                         };
                     };
                 };
                 /** @enum {string} */
                 name_id_format?: "urn:oasis:names:tc:SAML:1.1:nameid-format:unspecified" | "urn:oasis:names:tc:SAML:2.0:nameid-format:transient" | "urn:oasis:names:tc:SAML:1.1:nameid-format:emailAddress" | "urn:oasis:names:tc:SAML:2.0:nameid-format:persistent";
             };
+        };
+        DeleteProviderResponse_Output: {
+            id: string;
             domains?: {
-                id: string;
                 domain?: string;
                 created_at?: string;
                 updated_at?: string;
             }[];
             created_at?: string;
             updated_at?: string;
-        };
-        DeleteProviderResponse: {
-            id: string;
             saml?: {
-                id: string;
                 entity_id: string;
                 metadata_url?: string;
                 metadata_xml?: string;
@@ -4633,24 +5335,17 @@ export interface components {
                         [key: string]: {
                             name?: string;
                             names?: string[];
-                            default?: Record<string, never> | number | string | boolean;
                             array?: boolean;
+                            default?: Record<string, never> | number | string | boolean;
                         };
                     };
                 };
                 /** @enum {string} */
                 name_id_format?: "urn:oasis:names:tc:SAML:1.1:nameid-format:unspecified" | "urn:oasis:names:tc:SAML:2.0:nameid-format:transient" | "urn:oasis:names:tc:SAML:1.1:nameid-format:emailAddress" | "urn:oasis:names:tc:SAML:2.0:nameid-format:persistent";
+                dedicated_scope?: boolean | null;
             };
-            domains?: {
-                id: string;
-                domain?: string;
-                created_at?: string;
-                updated_at?: string;
-            }[];
-            created_at?: string;
-            updated_at?: string;
         };
-        V1BackupsResponse: {
+        V1BackupsResponse_Output: {
             region: string;
             walg_enabled: boolean;
             pitr_enabled: boolean;
@@ -4692,17 +5387,40 @@ export interface components {
         V1RestoreBackupBody: {
             id: number;
         };
+        V1BackupScheduleResponse_Output: {
+            /**
+             * @description Time of day to schedule daily backups, in UTC. Format: HH:MM:SS.
+             * @example 04:00:00
+             */
+            schedule_for: string;
+            /**
+             * Format: date-time
+             * @description Timestamp of when the backup schedule was last updated.
+             * @example 2026-05-04T14:40:44+00:00
+             */
+            updated_at: string;
+        };
+        /** @example {
+         *       "schedule_for": "04:00:00"
+         *     } */
+        V1UpdateBackupScheduleBody: {
+            /**
+             * @description Time of day to schedule daily backups, in UTC. Format: HH:MM:SS.
+             * @example 04:00:00
+             */
+            schedule_for: string;
+        };
         /** @example {
          *       "name": "before-upgrade"
          *     } */
         V1UndoBody: {
             name: string;
         };
-        V1ListEntitlementsResponse: {
+        V1ListEntitlementsResponse_Output: {
             entitlements: {
                 feature: {
                     /** @enum {string} */
-                    key: "instances.compute_update_available_sizes" | "instances.read_replicas" | "instances.disk_modifications" | "instances.high_availability" | "instances.orioledb" | "replication.etl" | "storage.max_file_size" | "storage.max_file_size.configurable" | "storage.image_transformations" | "storage.vector_buckets" | "storage.iceberg_catalog" | "security.audit_logs_days" | "security.questionnaire" | "security.soc2_report" | "security.iso27001_certificate" | "security.private_link" | "security.enforce_mfa" | "log.retention_days" | "custom_domain" | "vanity_subdomain" | "ipv4" | "pitr.available_variants" | "log_drains" | "branching_limit" | "branching_persistent" | "auth.mfa_phone" | "auth.mfa_web_authn" | "auth.mfa_enhanced_security" | "auth.hooks" | "auth.platform.sso" | "auth.custom_jwt_template" | "auth.saml_2" | "auth.user_sessions" | "auth.leaked_password_protection" | "auth.advanced_auth_settings" | "auth.performance_settings" | "auth.password_hibp" | "auth.custom_oauth.max_providers" | "backup.retention_days" | "backup.restore_to_new_project" | "function.max_count" | "function.size_limit_mb" | "realtime.max_concurrent_users" | "realtime.max_events_per_second" | "realtime.max_joins_per_second" | "realtime.max_channels_per_client" | "realtime.max_bytes_per_second" | "realtime.max_presence_events_per_second" | "realtime.max_payload_size_in_kb" | "project_scoped_roles" | "security.member_roles" | "project_pausing" | "project_cloning" | "project_restore_after_expiry" | "assistant.advance_model" | "integrations.github_connections" | "dedicated_pooler" | "observability.dashboard_advanced_metrics";
+                    key: "instances.compute_update_available_sizes" | "instances.read_replicas" | "instances.disk_modifications" | "instances.high_availability" | "instances.orioledb" | "replication.etl" | "storage.max_file_size" | "storage.max_file_size.configurable" | "storage.image_transformations" | "storage.vector_buckets" | "storage.iceberg_catalog" | "storage.purge_cache" | "security.audit_logs_days" | "security.questionnaire" | "security.soc2_report" | "security.iso27001_certificate" | "security.private_link" | "security.enforce_mfa" | "log.retention_days" | "custom_domain" | "vanity_subdomain" | "ipv4" | "pitr.available_variants" | "log_drains" | "audit_log_drains" | "branching_limit" | "branching_persistent" | "auth.mfa_phone" | "auth.mfa_web_authn" | "auth.mfa_enhanced_security" | "auth.hooks" | "auth.platform.sso" | "auth.custom_jwt_template" | "auth.saml_2" | "auth.user_sessions" | "auth.leaked_password_protection" | "auth.advanced_auth_settings" | "auth.performance_settings" | "auth.password_hibp" | "auth.custom_oauth.max_providers" | "backup.retention_days" | "backup.restore_to_new_project" | "backup.schedule" | "function.max_count" | "function.size_limit_mb" | "realtime.max_concurrent_users" | "realtime.max_events_per_second" | "realtime.max_joins_per_second" | "realtime.max_channels_per_client" | "realtime.max_bytes_per_second" | "realtime.max_presence_events_per_second" | "realtime.max_payload_size_in_kb" | "project_scoped_roles" | "security.member_roles" | "project_pausing" | "project_cloning" | "project_restore_after_expiry" | "assistant.advance_model" | "integrations.github_connections" | "integrations.github_push_webhooks_limit" | "dedicated_pooler" | "observability.dashboard_advanced_metrics" | "api.members.invitations" | "api.members.roles";
                     /** @enum {string} */
                     type: "boolean" | "numeric" | "set";
                 };
@@ -4722,14 +5440,15 @@ export interface components {
                 };
             }[];
         };
-        V1OrganizationMemberResponse: {
+        V1OrganizationMemberResponse_Output: {
             user_id: string;
             user_name: string;
             email?: string;
-            role_name: string;
+            role_name?: string;
             mfa_enabled: boolean;
+            avatar_url: string | null;
         };
-        V1OrganizationSlugResponse: {
+        V1OrganizationSlugResponse_Output: {
             id: string;
             name: string;
             /** @enum {string} */
@@ -4737,7 +5456,7 @@ export interface components {
             opt_in_tags: ("AI_SQL_GENERATOR_OPT_IN" | "AI_DATA_GENERATOR_OPT_IN" | "AI_LOG_GENERATOR_OPT_IN")[];
             allowed_release_channels: ("internal" | "alpha" | "beta" | "ga" | "withdrawn" | "preview")[];
         };
-        OrganizationProjectClaimResponse: {
+        OrganizationProjectClaimResponse_Output: {
             project: {
                 ref: string;
                 name: string;
@@ -4770,7 +5489,7 @@ export interface components {
             /** Format: uuid */
             created_by: string;
         };
-        OrganizationProjectsResponse: {
+        OrganizationProjectsResponse_Output: {
             projects: {
                 ref: string;
                 name: string;
@@ -4778,7 +5497,7 @@ export interface components {
                 region: string;
                 is_branch: boolean;
                 /** @enum {string} */
-                status: "INACTIVE" | "ACTIVE_HEALTHY" | "ACTIVE_UNHEALTHY" | "COMING_UP" | "UNKNOWN" | "GOING_DOWN" | "INIT_FAILED" | "REMOVED" | "RESTORING" | "UPGRADING" | "PAUSING" | "RESTORE_FAILED" | "RESTARTING" | "PAUSE_FAILED" | "RESIZING";
+                status: "INACTIVE" | "ACTIVE_HEALTHY" | "ACTIVE_UNHEALTHY" | "COMING_UP" | "UNKNOWN" | "GOING_DOWN" | "INIT_FAILED" | "REMOVED" | "RESTORING" | "UPGRADING" | "PAUSING" | "RESTORE_FAILED" | "RESTARTING" | "PAUSE_FAILED" | "RESIZING" | "PROMOTING" | "RIGHTSIZING";
                 inserted_at: string;
                 databases: {
                     /** @enum {string} */
@@ -4832,8 +5551,29 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["BranchDetailResponse"];
+                    "application/json": components["schemas"]["BranchDetailResponse_Output"];
                 };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden action */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Rate limit exceeded */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Failed to retrieve database branch */
             500: {
@@ -4848,7 +5588,7 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description If set to false, schedule deletion with 1-hour grace period (only when soft deletion is enabled). */
-                force?: boolean;
+                force?: string;
             };
             header?: never;
             path: {
@@ -4864,8 +5604,29 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["BranchDeleteResponse"];
+                    "application/json": components["schemas"]["BranchDeleteResponse_Output"];
                 };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden action */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Rate limit exceeded */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Failed to delete database branch */
             500: {
@@ -4897,8 +5658,38 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["BranchResponse"];
+                    "application/json": components["schemas"]["BranchResponse_Output"];
                 };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Persistent branches are not available on the organization plan */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanGateErrorBody"];
+                };
+            };
+            /** @description Forbidden action */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Rate limit exceeded */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Failed to update database branch */
             500: {
@@ -4930,8 +5721,29 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["BranchUpdateResponse"];
+                    "application/json": components["schemas"]["BranchUpdateResponse_Output"];
                 };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden action */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Rate limit exceeded */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Failed to push database branch */
             500: {
@@ -4963,8 +5775,29 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["BranchUpdateResponse"];
+                    "application/json": components["schemas"]["BranchUpdateResponse_Output"];
                 };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden action */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Rate limit exceeded */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Failed to merge database branch */
             500: {
@@ -4996,8 +5829,29 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["BranchUpdateResponse"];
+                    "application/json": components["schemas"]["BranchUpdateResponse_Output"];
                 };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden action */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Rate limit exceeded */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Failed to reset database branch */
             500: {
@@ -5020,13 +5874,34 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            200: {
+            201: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["BranchRestoreResponse"];
+                    "application/json": components["schemas"]["BranchRestoreResponse_Output"];
                 };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden action */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Rate limit exceeded */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Failed to restore database branch */
             500: {
@@ -5041,8 +5916,13 @@ export interface operations {
         parameters: {
             query?: {
                 included_schemas?: string;
-                /** @description Use pg-delta instead of Migra for diffing when true */
-                pgdelta?: boolean;
+                /** @description Use pg-delta instead of Migra for diffing when true.
+                 *     Boolean string.
+                 *
+                 *     Truthy values: `true`, `1`, `yes`, `on`, `y`, `enabled`
+                 *
+                 *     Falsy values: `false`, `0`, `no`, `off`, `n`, `disabled` */
+                pgdelta?: string;
             };
             header?: never;
             path: {
@@ -5060,6 +5940,27 @@ export interface operations {
                 content: {
                     "text/plain": string;
                 };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden action */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Rate limit exceeded */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Failed to diff database branch */
             500: {
@@ -5084,7 +5985,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["V1ProjectWithDatabaseResponse"][];
+                    "application/json": components["schemas"]["V1ProjectWithDatabaseResponse_Output"][];
                 };
             };
             /** @description Unauthorized */
@@ -5128,7 +6029,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["V1ProjectResponse"];
+                    "application/json": components["schemas"]["V1ProjectResponse_Output"];
                 };
             };
             /** @description Unauthorized */
@@ -5137,6 +6038,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description The instance size is not available on the organization plan, or the organization has overdue invoices */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanGateErrorBody"];
+                };
             };
             /** @description Forbidden action */
             403: {
@@ -5175,7 +6085,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["RegionsInfo"];
+                    "application/json": components["schemas"]["RegionsInfoV1_Output"];
                 };
             };
         };
@@ -5194,7 +6104,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["OrganizationResponseV1"][];
+                    "application/json": components["schemas"]["OrganizationResponseV1_Output"][];
                 };
             };
             /** @description Unauthorized */
@@ -5245,7 +6155,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["OrganizationResponseV1"];
+                    "application/json": components["schemas"]["OrganizationResponseV1_Output"];
                 };
             };
             /** @description Unauthorized */
@@ -5257,6 +6167,13 @@ export interface operations {
             };
             /** @description Forbidden action */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description User not found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -5291,6 +6208,9 @@ export interface operations {
                 code_challenge_method?: "plain" | "sha256" | "S256";
                 /** @description Organization slug */
                 organization_slug?: string;
+                /** @description Project ref */
+                project_ref?: string;
+                target_flow?: string;
                 /** @description Resource indicator for MCP (Model Context Protocol) clients */
                 resource?: string;
             };
@@ -5301,6 +6221,27 @@ export interface operations {
         requestBody?: never;
         responses: {
             204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden action */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Rate limit exceeded */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -5321,13 +6262,34 @@ export interface operations {
             };
         };
         responses: {
-            201: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["OAuthTokenResponse"];
+                    "application/json": components["schemas"]["OAuthTokenResponse_Output"];
                 };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden action */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Rate limit exceeded */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -5345,6 +6307,27 @@ export interface operations {
         };
         responses: {
             204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden action */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Rate limit exceeded */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -5421,7 +6404,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["SnippetList"];
+                    "application/json": components["schemas"]["SnippetList_Output"];
                 };
             };
             /** @description Unauthorized */
@@ -5470,7 +6453,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["SnippetResponse"];
+                    "application/json": components["schemas"]["SnippetResponse_Output"];
                 };
             };
             /** @description Unauthorized */
@@ -5517,7 +6500,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["V1ProfileResponse"];
+                    "application/json": components["schemas"]["V1ProfileResponse_Output"];
                 };
             };
         };
@@ -5542,7 +6525,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ListActionRunResponse"];
+                    "application/json": components["schemas"]["ListActionRunResponse_Output"];
                 };
             };
             /** @description Unauthorized */
@@ -5644,7 +6627,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ActionRunResponse"];
+                    "application/json": components["schemas"]["ActionRunResponse_Output"];
                 };
             };
             /** @description Unauthorized */
@@ -5700,7 +6683,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["UpdateRunStatusResponse"];
+                    "application/json": components["schemas"]["UpdateRunStatusResponse_Output"];
                 };
             };
             /** @description Unauthorized */
@@ -5788,8 +6771,12 @@ export interface operations {
     "v1-get-project-api-keys": {
         parameters: {
             query?: {
-                /** @description Boolean string, true or false */
-                reveal?: boolean;
+                /** @description Boolean string.
+                 *
+                 *     Truthy values: `true`, `1`, `yes`, `on`, `y`, `enabled`
+                 *
+                 *     Falsy values: `false`, `0`, `no`, `off`, `n`, `disabled` */
+                reveal?: string;
             };
             header?: never;
             path: {
@@ -5805,7 +6792,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ApiKeyResponse"][];
+                    "application/json": components["schemas"]["ApiKeyResponse_Output"][];
                 };
             };
             /** @description Unauthorized */
@@ -5834,8 +6821,12 @@ export interface operations {
     "v1-create-project-api-key": {
         parameters: {
             query?: {
-                /** @description Boolean string, true or false */
-                reveal?: boolean;
+                /** @description Boolean string.
+                 *
+                 *     Truthy values: `true`, `1`, `yes`, `on`, `y`, `enabled`
+                 *
+                 *     Falsy values: `false`, `0`, `no`, `off`, `n`, `disabled` */
+                reveal?: string;
             };
             header?: never;
             path: {
@@ -5855,7 +6846,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ApiKeyResponse"];
+                    "application/json": components["schemas"]["ApiKeyResponse_Output"];
                 };
             };
             /** @description Unauthorized */
@@ -5864,6 +6855,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Custom JWT templates for secret API keys are not available on the organization plan */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanGateErrorBody"];
+                };
             };
             /** @description Forbidden action */
             403: {
@@ -5898,7 +6898,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["LegacyApiKeysResponse"];
+                    "application/json": components["schemas"]["LegacyApiKeysResponse_Output"];
                 };
             };
             /** @description Unauthorized */
@@ -5927,8 +6927,12 @@ export interface operations {
     "v1-update-project-legacy-api-keys": {
         parameters: {
             query: {
-                /** @description Boolean string, true or false */
-                enabled: boolean;
+                /** @description Boolean string.
+                 *
+                 *     Truthy values: `true`, `1`, `yes`, `on`, `y`, `enabled`
+                 *
+                 *     Falsy values: `false`, `0`, `no`, `off`, `n`, `disabled` */
+                enabled: string;
             };
             header?: never;
             path: {
@@ -5944,7 +6948,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["LegacyApiKeysResponse"];
+                    "application/json": components["schemas"]["LegacyApiKeysResponse_Output"];
                 };
             };
             /** @description Unauthorized */
@@ -5973,8 +6977,12 @@ export interface operations {
     "v1-get-project-api-key": {
         parameters: {
             query?: {
-                /** @description Boolean string, true or false */
-                reveal?: boolean;
+                /** @description Boolean string.
+                 *
+                 *     Truthy values: `true`, `1`, `yes`, `on`, `y`, `enabled`
+                 *
+                 *     Falsy values: `false`, `0`, `no`, `off`, `n`, `disabled` */
+                reveal?: string;
             };
             header?: never;
             path: {
@@ -5991,7 +6999,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ApiKeyResponse"];
+                    "application/json": components["schemas"]["ApiKeyResponse_Output"];
                 };
             };
             /** @description Unauthorized */
@@ -6003,6 +7011,13 @@ export interface operations {
             };
             /** @description Forbidden action */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description API key not found for project */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -6021,9 +7036,9 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description Boolean string, true or false */
-                reveal?: boolean;
+                reveal?: string;
                 /** @description Boolean string, true or false */
-                was_compromised?: boolean;
+                was_compromised?: string;
                 reason?: string;
             };
             header?: never;
@@ -6041,7 +7056,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ApiKeyResponse"];
+                    "application/json": components["schemas"]["ApiKeyResponse_Output"];
                 };
             };
             /** @description Unauthorized */
@@ -6053,6 +7068,13 @@ export interface operations {
             };
             /** @description Forbidden action */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description API key not found for project */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -6070,8 +7092,12 @@ export interface operations {
     "v1-update-project-api-key": {
         parameters: {
             query?: {
-                /** @description Boolean string, true or false */
-                reveal?: boolean;
+                /** @description Boolean string.
+                 *
+                 *     Truthy values: `true`, `1`, `yes`, `on`, `y`, `enabled`
+                 *
+                 *     Falsy values: `false`, `0`, `no`, `off`, `n`, `disabled` */
+                reveal?: string;
             };
             header?: never;
             path: {
@@ -6092,7 +7118,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ApiKeyResponse"];
+                    "application/json": components["schemas"]["ApiKeyResponse_Output"];
                 };
             };
             /** @description Unauthorized */
@@ -6102,8 +7128,24 @@ export interface operations {
                 };
                 content?: never;
             };
+            /** @description Custom JWT templates for secret API keys are not available on the organization plan */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanGateErrorBody"];
+                };
+            };
             /** @description Forbidden action */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description API key not found for project */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -6135,8 +7177,29 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["BranchResponse"][];
+                    "application/json": components["schemas"]["BranchResponse_Output"][];
                 };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden action */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Rate limit exceeded */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Failed to retrieve database branches */
             500: {
@@ -6168,8 +7231,38 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["BranchResponse"];
+                    "application/json": components["schemas"]["BranchResponse_Output"];
                 };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Branching or persistent branches are not available on the organization plan */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanGateErrorBody"];
+                };
+            };
+            /** @description Forbidden action */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Rate limit exceeded */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Failed to create database branch */
             500: {
@@ -6246,8 +7339,29 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["BranchResponse"];
+                    "application/json": components["schemas"]["BranchResponse_Output"];
                 };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden action */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Rate limit exceeded */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Failed to fetch database branch */
             500: {
@@ -6275,7 +7389,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["UpdateCustomHostnameResponse"];
+                    "application/json": components["schemas"]["UpdateCustomHostnameResponse_Output"];
                 };
             };
             /** @description Unauthorized */
@@ -6312,7 +7426,7 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description If true, also removes the custom domain add-on from the project subscription. */
-                remove_addon?: boolean;
+                remove_addon?: string;
             };
             header?: never;
             path: {
@@ -6380,7 +7494,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["UpdateCustomHostnameResponse"];
+                    "application/json": components["schemas"]["UpdateCustomHostnameResponse_Output"];
                 };
             };
             /** @description Unauthorized */
@@ -6430,7 +7544,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["UpdateCustomHostnameResponse"];
+                    "application/json": components["schemas"]["UpdateCustomHostnameResponse_Output"];
                 };
             };
             /** @description Unauthorized */
@@ -6480,7 +7594,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["UpdateCustomHostnameResponse"];
+                    "application/json": components["schemas"]["UpdateCustomHostnameResponse_Output"];
                 };
             };
             /** @description Unauthorized */
@@ -6530,7 +7644,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["JitStateResponse"];
+                    "application/json": {
+                        /** @enum {string} */
+                        state: "enabled" | "disabled";
+                        appliedSuccessfully?: boolean;
+                    } | {
+                        /** @constant */
+                        state: "unavailable";
+                        /** @enum {string} */
+                        unavailableReason: "platform_unsupported" | "postgres_upgrade_required" | "ssl_enforcement_required" | "temporarily_unavailable";
+                    };
                 };
             };
             /** @description Unauthorized */
@@ -6584,7 +7707,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["JitStateResponse"];
+                    "application/json": {
+                        /** @enum {string} */
+                        state: "enabled" | "disabled";
+                        appliedSuccessfully?: boolean;
+                    } | {
+                        /** @constant */
+                        state: "unavailable";
+                        /** @enum {string} */
+                        unavailableReason: "platform_unsupported" | "postgres_upgrade_required" | "ssl_enforcement_required" | "temporarily_unavailable";
+                    };
                 };
             };
             /** @description Unauthorized */
@@ -6634,7 +7766,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["NetworkBanResponse"];
+                    "application/json": components["schemas"]["NetworkBanResponse_Output"];
                 };
             };
             /** @description Unauthorized */
@@ -6684,7 +7816,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["NetworkBanResponseEnriched"];
+                    "application/json": components["schemas"]["NetworkBanResponseEnriched_Output"];
                 };
             };
             /** @description Unauthorized */
@@ -6786,7 +7918,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["NetworkRestrictionsResponse"];
+                    "application/json": components["schemas"]["NetworkRestrictionsResponse_Output"];
                 };
             };
             /** @description Unauthorized */
@@ -6840,7 +7972,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["NetworkRestrictionsV2Response"];
+                    "application/json": components["schemas"]["NetworkRestrictionsV2Response_Output"];
                 };
             };
             /** @description Unauthorized */
@@ -6894,7 +8026,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["NetworkRestrictionsResponse"];
+                    "application/json": components["schemas"]["NetworkRestrictionsResponse_Output"];
                 };
             };
             /** @description Unauthorized */
@@ -6927,6 +8059,60 @@ export interface operations {
             };
         };
     };
+    "v1-review-network-restrictions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Project ref */
+                ref: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NetworkRestrictionsReviewRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NetworkRestrictionsResponse_Output"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden action */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Rate limit exceeded */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Failed to resolve the network restrictions review */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     "v1-get-pgsodium-config": {
         parameters: {
             query?: never;
@@ -6944,7 +8130,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PgsodiumConfigResponse"];
+                    "application/json": components["schemas"]["PgsodiumConfigResponse_Output"];
                 };
             };
             /** @description Unauthorized */
@@ -6998,7 +8184,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PgsodiumConfigResponse"];
+                    "application/json": components["schemas"]["PgsodiumConfigResponse_Output"];
                 };
             };
             /** @description Unauthorized */
@@ -7048,7 +8234,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PostgrestConfigWithJWTSecretResponse"];
+                    "application/json": components["schemas"]["PostgrestConfigWithJWTSecretResponse_Output"];
                 };
             };
             /** @description Unauthorized */
@@ -7102,7 +8288,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["V1PostgrestConfigResponse"];
+                    "application/json": components["schemas"]["V1PostgrestConfigResponse_Output"];
                 };
             };
             /** @description Unauthorized */
@@ -7152,7 +8338,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["V1ProjectWithDatabaseResponse"];
+                    "application/json": components["schemas"]["V1ProjectWithDatabaseResponse_Output"];
                 };
             };
             /** @description Unauthorized */
@@ -7202,7 +8388,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["V1ProjectRefResponse"];
+                    "application/json": components["schemas"]["V1ProjectRefResponse_Output"];
                 };
             };
             /** @description Unauthorized */
@@ -7249,7 +8435,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["V1ProjectRefResponse"];
+                    "application/json": components["schemas"]["V1ProjectRefResponse_Output"];
                 };
             };
             /** @description Unauthorized */
@@ -7299,7 +8485,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["SecretResponse"][];
+                    "application/json": components["schemas"]["SecretResponse_Output"][];
                 };
             };
             /** @description Unauthorized */
@@ -7453,7 +8639,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["SslEnforcementResponse"];
+                    "application/json": components["schemas"]["SslEnforcementResponse_Output"];
                 };
             };
             /** @description Unauthorized */
@@ -7507,7 +8693,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["SslEnforcementResponse"];
+                    "application/json": components["schemas"]["SslEnforcementResponse_Output"];
                 };
             };
             /** @description Unauthorized */
@@ -7559,7 +8745,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["TypescriptResponse"];
+                    "application/json": components["schemas"]["TypescriptResponse_Output"];
                 };
             };
             /** @description Unauthorized */
@@ -7609,7 +8795,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["VanitySubdomainConfigResponse"];
+                    "application/json": components["schemas"]["VanitySubdomainConfigResponse_Output"];
+                };
+            };
+            /** @description This feature requires the Pro, Team, or Enterprise organization plan. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanGateErrorBody"];
                 };
             };
             /** @description Unauthorized */
@@ -7711,7 +8906,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["SubdomainAvailabilityResponse"];
+                    "application/json": components["schemas"]["SubdomainAvailabilityResponse_Output"];
+                };
+            };
+            /** @description This feature requires the Pro, Team, or Enterprise organization plan. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanGateErrorBody"];
                 };
             };
             /** @description Unauthorized */
@@ -7765,7 +8969,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ActivateVanitySubdomainResponse"];
+                    "application/json": components["schemas"]["ActivateVanitySubdomainResponse_Output"];
+                };
+            };
+            /** @description This feature requires the Pro, Team, or Enterprise organization plan. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanGateErrorBody"];
                 };
             };
             /** @description Unauthorized */
@@ -7819,7 +9032,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProjectUpgradeInitiateResponse"];
+                    "application/json": components["schemas"]["ProjectUpgradeInitiateResponse_Output"];
                 };
             };
             /** @description Unauthorized */
@@ -7869,7 +9082,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProjectUpgradeEligibilityResponse"];
+                    "application/json": components["schemas"]["ProjectUpgradeEligibilityResponse_Output"];
                 };
             };
             /** @description Unauthorized */
@@ -7921,7 +9134,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["DatabaseUpgradeStatusResponse"];
+                    "application/json": components["schemas"]["DatabaseUpgradeStatusResponse_Output"];
                 };
             };
             /** @description Unauthorized */
@@ -7971,7 +9184,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ReadOnlyStatusResponse"];
+                    "application/json": components["schemas"]["ReadOnlyStatusResponse_Output"];
                 };
             };
             /** @description Unauthorized */
@@ -8068,7 +9281,7 @@ export interface operations {
             };
         };
         responses: {
-            201: {
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -8080,6 +9293,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description This feature requires the Pro, Team, or Enterprise organization plan. */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanGateErrorBody"];
+                };
             };
             /** @description Forbidden action */
             403: {
@@ -8120,7 +9342,7 @@ export interface operations {
             };
         };
         responses: {
-            201: {
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -8159,7 +9381,8 @@ export interface operations {
     "v1-get-services-health": {
         parameters: {
             query: {
-                services: ("auth" | "db" | "db_postgres_user" | "pooler" | "realtime" | "rest" | "storage" | "pg_bouncer")[];
+                /** @description Comma-separated list of enums or array of enums. */
+                services: string | ("auth" | "db" | "db_postgres_user" | "pooler" | "realtime" | "rest" | "storage" | "pg_bouncer")[];
                 timeout_ms?: number;
             };
             header?: never;
@@ -8176,7 +9399,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["V1ServiceHealthResponse"][];
+                    "application/json": components["schemas"]["V1ServiceHealthResponse_Output"][];
                 };
             };
             /** @description Unauthorized */
@@ -8226,7 +9449,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["SigningKeyResponse"];
+                    "application/json": components["schemas"]["SigningKeyResponse_Output"];
                 };
             };
             /** @description Unauthorized */
@@ -8269,7 +9492,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["SigningKeyResponse"];
+                    "application/json": components["schemas"]["SigningKeyResponse_Output"];
                 };
             };
             /** @description Unauthorized */
@@ -8312,7 +9535,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["SigningKeysResponse"];
+                    "application/json": components["schemas"]["SigningKeysResponse_Output"];
                 };
             };
             /** @description Unauthorized */
@@ -8359,7 +9582,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["SigningKeyResponse"];
+                    "application/json": components["schemas"]["SigningKeyResponse_Output"];
                 };
             };
             /** @description Unauthorized */
@@ -8403,7 +9626,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["SigningKeyResponse"];
+                    "application/json": components["schemas"]["SigningKeyResponse_Output"];
                 };
             };
             /** @description Unauthorized */
@@ -8447,7 +9670,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["SigningKeyResponse"];
+                    "application/json": components["schemas"]["SigningKeyResponse_Output"];
                 };
             };
             /** @description Unauthorized */
@@ -8495,7 +9718,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["SigningKeyResponse"];
+                    "application/json": components["schemas"]["SigningKeyResponse_Output"];
                 };
             };
             /** @description Unauthorized */
@@ -8538,7 +9761,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AuthConfigResponse"];
+                    "application/json": components["schemas"]["AuthConfigResponse_Output"];
                 };
             };
             /** @description Unauthorized */
@@ -8592,7 +9815,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AuthConfigResponse"];
+                    "application/json": components["schemas"]["AuthConfigResponse_Output"];
                 };
             };
             /** @description Unauthorized */
@@ -8601,6 +9824,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description An auth setting in the request is not available on the organization plan */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanGateErrorBody"];
+                };
             };
             /** @description Forbidden action */
             403: {
@@ -8642,7 +9874,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ThirdPartyAuth"][];
+                    "application/json": components["schemas"]["ThirdPartyAuth_Output"][];
                 };
             };
             /** @description Unauthorized */
@@ -8689,7 +9921,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ThirdPartyAuth"];
+                    "application/json": components["schemas"]["ThirdPartyAuth_Output"];
                 };
             };
             /** @description Unauthorized */
@@ -8733,7 +9965,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ThirdPartyAuth"];
+                    "application/json": components["schemas"]["ThirdPartyAuth_Output"];
                 };
             };
             /** @description Unauthorized */
@@ -8777,7 +10009,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ThirdPartyAuth"];
+                    "application/json": components["schemas"]["ThirdPartyAuth_Output"];
                 };
             };
             /** @description Unauthorized */
@@ -8844,6 +10076,47 @@ export interface operations {
             };
         };
     };
+    "v1-restart-a-project": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Project ref */
+                ref: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden action */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Rate limit exceeded */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     "v1-list-available-restore-versions": {
         parameters: {
             query?: never;
@@ -8861,7 +10134,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["GetProjectAvailableRestoreVersionsResponse"];
+                    "application/json": components["schemas"]["GetProjectAvailableRestoreVersionsResponse_Output"];
                 };
             };
             /** @description Unauthorized */
@@ -8911,6 +10184,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description The restore is not available on the organization plan, or the organization has overdue invoices or a service restriction */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanGateErrorBody"];
+                };
             };
             /** @description Forbidden action */
             403: {
@@ -8986,7 +10268,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ListProjectAddonsResponse"];
+                    "application/json": components["schemas"]["ListProjectAddonsResponse_Output"];
                 };
             };
             /** @description Unauthorized */
@@ -9137,7 +10419,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProjectClaimTokenResponse"];
+                    "application/json": components["schemas"]["ProjectClaimTokenResponse_Output"];
                 };
             };
             /** @description Unauthorized */
@@ -9180,7 +10462,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CreateProjectClaimTokenResponse"];
+                    "application/json": components["schemas"]["CreateProjectClaimTokenResponse_Output"];
                 };
             };
             /** @description Unauthorized */
@@ -9264,7 +10546,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["V1ProjectAdvisorsResponse"];
+                    "application/json": components["schemas"]["V1ProjectAdvisorsResponse_Output"];
                 };
             };
             /** @description Unauthorized */
@@ -9309,7 +10591,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["V1ProjectAdvisorsResponse"];
+                    "application/json": components["schemas"]["V1ProjectAdvisorsResponse_Output"];
                 };
             };
             /** @description Unauthorized */
@@ -9335,11 +10617,55 @@ export interface operations {
             };
         };
     };
+    "v1-get-project-logs-all": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Project ref */
+                ref: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden action */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description This endpoint has been removed */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Rate limit exceeded */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     "v1-get-project-logs": {
         parameters: {
             query?: {
-                /** @description Custom SQL query to execute on the logs. See [querying logs](/docs/guides/telemetry/logs?queryGroups=product&product=postgres&queryGroups=source&source=edge_logs#querying-with-the-logs-explorer) for more details. */
+                /** @description Custom SQL query to execute on the logs. See [querying logs](https://supabase.com/docs/guides/monitoring-and-debugging/logs#querying-with-the-logs-explorer) for more details. */
                 sql?: string;
+                /** @description Custom LQL query to execute on the logs. See [querying logs](https://supabase.com/docs/guides/monitoring-and-debugging/logs#querying-with-the-logs-explorer) for more details. */
+                lql?: string;
                 iso_timestamp_start?: string;
                 iso_timestamp_end?: string;
             };
@@ -9357,11 +10683,72 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AnalyticsResponse"];
+                    "application/json": components["schemas"]["AnalyticsResponse_Output"];
                 };
             };
             /** @description Unauthorized */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Usage exceeded. Enable additional usage to continue querying */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden action */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Rate limit exceeded */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    "v1-post-project-logs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Project ref */
+                ref: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["V1PostProjectLogsBody"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnalyticsResponse_Output"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Usage exceeded. Enable additional usage to continue querying */
+            402: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -9402,7 +10789,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["V1GetUsageApiCountResponse"];
+                    "application/json": components["schemas"]["V1GetUsageApiCountResponse_Output"];
                 };
             };
             /** @description Unauthorized */
@@ -9452,7 +10839,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["V1GetUsageApiRequestsCountResponse"];
+                    "application/json": components["schemas"]["V1GetUsageApiRequestsCountResponse_Output"];
                 };
             };
             /** @description Unauthorized */
@@ -9505,7 +10892,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AnalyticsResponse"];
+                    "application/json": components["schemas"]["AnalyticsResponse_Output"];
                 };
             };
             /** @description Unauthorized */
@@ -9538,6 +10925,65 @@ export interface operations {
             };
         };
     };
+    "v1-scrape-project-metrics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Project ref */
+                ref: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Prometheus / OpenMetrics text exposition */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": string;
+                    "application/openmetrics-text": string;
+                };
+            };
+            /** @description Project must be active and healthy, or metrics are not available for this project */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden action */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Rate limit exceeded */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Failed to fetch project's metrics */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     "v1-create-login-role": {
         parameters: {
             query?: never;
@@ -9559,7 +11005,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CreateRoleResponse"];
+                    "application/json": components["schemas"]["CreateRoleResponse_Output"];
                 };
             };
             /** @description Unauthorized */
@@ -9609,7 +11055,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["DeleteRolesResponse"];
+                    "application/json": components["schemas"]["DeleteRolesResponse_Output"];
                 };
             };
             /** @description Unauthorized */
@@ -9659,7 +11105,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["V1ListMigrationsResponse"];
+                    "application/json": components["schemas"]["V1ListMigrationsResponse_Output"];
                 };
             };
             /** @description Unauthorized */
@@ -9871,7 +11317,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["V1GetMigrationResponse"];
+                    "application/json": components["schemas"]["V1GetMigrationResponse_Output"];
                 };
             };
             /** @description Unauthorized */
@@ -10126,7 +11572,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["GetProjectDbMetadataResponse"];
+                    "application/json": components["schemas"]["GetProjectDbMetadataResponse_Output"];
                 };
             };
             /** @description Unauthorized */
@@ -10173,7 +11619,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["V1UpdatePasswordResponse"];
+                    "application/json": components["schemas"]["V1UpdatePasswordResponse_Output"];
                 };
             };
             /** @description Unauthorized */
@@ -10223,7 +11669,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["JitAccessResponse"];
+                    "application/json": components["schemas"]["JitAccessResponse_Output"];
                 };
             };
             /** @description Unauthorized */
@@ -10277,7 +11723,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["JitAccessResponse"];
+                    "application/json": components["schemas"]["JitAccessResponse_Output"];
                 };
             };
             /** @description Unauthorized */
@@ -10301,7 +11747,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Failed to upsert database migration */
+            /** @description Failed to update JIT access */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -10331,7 +11777,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["JitAuthorizeAccessResponse"];
+                    "application/json": components["schemas"]["JitAuthorizeAccessResponse_Output"];
                 };
             };
             /** @description Unauthorized */
@@ -10381,7 +11827,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["JitListAccessResponse"];
+                    "application/json": components["schemas"]["JitListAccessResponse_Output"];
                 };
             };
             /** @description Unauthorized */
@@ -10406,6 +11852,142 @@ export interface operations {
                 content?: never;
             };
             /** @description Failed to list database jit access */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    "v1-invite-external-jit-access": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Project ref */
+                ref: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InviteExternalUserJitAccessBody"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InviteExternalUserJitResponse_Output"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden action */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Rate limit exceeded */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Failed to invite external user */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    "v1-accept-invite-external-jit-access": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Project ref */
+                ref: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AcceptInviteExternalUserJitAccessBody"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JitAccessResponse_Output"];
+                };
+            };
+            /** @description Failed to accept invitation */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    "v1-delete-invite-external-jit-access": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Project ref */
+                ref: string;
+                invite_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden action */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Rate limit exceeded */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Failed to revoke invite for external user */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -10533,7 +12115,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["FunctionResponse"][];
+                    "application/json": components["schemas"]["FunctionResponse_Output"][];
                 };
             };
             /** @description Unauthorized */
@@ -10587,7 +12169,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["BulkUpdateFunctionResponse"];
+                    "application/json": components["schemas"]["BulkUpdateFunctionResponse_Output"];
                 };
             };
             /** @description Unauthorized */
@@ -10602,7 +12184,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["PlanGateErrorBody"];
+                };
             };
             /** @description Forbidden action */
             403: {
@@ -10632,10 +12216,8 @@ export interface operations {
             query?: {
                 slug?: string;
                 name?: string;
-                /** @description Boolean string, true or false */
-                verify_jwt?: boolean;
-                /** @description Boolean string, true or false */
-                import_map?: boolean;
+                verify_jwt?: string;
+                import_map?: string;
                 entrypoint_path?: string;
                 import_map_path?: string;
                 ezbr_sha256?: string;
@@ -10659,7 +12241,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["FunctionResponse"];
+                    "application/json": components["schemas"]["FunctionResponse_Output"];
                 };
             };
             /** @description Unauthorized */
@@ -10674,7 +12256,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["PlanGateErrorBody"];
+                };
             };
             /** @description Forbidden action */
             403: {
@@ -10699,12 +12283,59 @@ export interface operations {
             };
         };
     };
+    "v1-delete-all-functions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Project ref */
+                ref: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden action */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Rate limit exceeded */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Failed to delete project's functions */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     "v1-deploy-a-function": {
         parameters: {
             query?: {
                 slug?: string;
-                /** @description Boolean string, true or false */
-                bundleOnly?: boolean;
+                bundleOnly?: string;
             };
             header?: never;
             path: {
@@ -10724,7 +12355,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["DeployFunctionResponse"];
+                    "application/json": components["schemas"]["DeployFunctionResponse_Output"];
                 };
             };
             /** @description Unauthorized */
@@ -10739,7 +12370,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["PlanGateErrorBody"];
+                };
             };
             /** @description Forbidden action */
             403: {
@@ -10783,7 +12416,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["FunctionSlugResponse"];
+                    "application/json": components["schemas"]["FunctionSlugResponse_Output"];
                 };
             };
             /** @description Unauthorized */
@@ -10871,10 +12504,8 @@ export interface operations {
             query?: {
                 slug?: string;
                 name?: string;
-                /** @description Boolean string, true or false */
-                verify_jwt?: boolean;
-                /** @description Boolean string, true or false */
-                import_map?: boolean;
+                verify_jwt?: string;
+                import_map?: string;
                 entrypoint_path?: string;
                 import_map_path?: string;
                 ezbr_sha256?: string;
@@ -10890,8 +12521,8 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/vnd.denoland.eszip": string;
-                "application/json": components["schemas"]["V1UpdateFunctionBody"];
+                "application/vnd.denoland.eszip": components["schemas"]["V1UpdateFunctionBodyEszip"];
+                "application/json": components["schemas"]["V1UpdateFunctionBodyJson"];
             };
         };
         responses: {
@@ -10900,7 +12531,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["FunctionResponse"];
+                    "application/json": components["schemas"]["FunctionSlugResponse_Output"];
                 };
             };
             /** @description Unauthorized */
@@ -11002,7 +12633,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["V1StorageBucketResponse"][];
+                    "application/json": components["schemas"]["V1StorageBucketResponse_Output"][];
                 };
             };
             /** @description Unauthorized */
@@ -11052,7 +12683,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["DiskResponse"];
+                    "application/json": components["schemas"]["DiskResponse_Output"];
                 };
             };
             /** @description Unauthorized */
@@ -11114,6 +12745,15 @@ export interface operations {
                 };
                 content?: never;
             };
+            /** @description Disk modifications are not available on the organization plan */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanGateErrorBody"];
+                };
+            };
             /** @description Forbidden action */
             403: {
                 headers: {
@@ -11154,7 +12794,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["DiskUtilMetricsResponse"];
+                    "application/json": components["schemas"]["DiskUtilMetricsResponse_Output"];
                 };
             };
             /** @description Unauthorized */
@@ -11204,7 +12844,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["DiskAutoscaleConfig"];
+                    "application/json": components["schemas"]["DiskAutoscaleConfig_Output"];
                 };
             };
             /** @description Unauthorized */
@@ -11254,7 +12894,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["StorageConfigResponse"];
+                    "application/json": components["schemas"]["StorageConfigResponse_Output"];
                 };
             };
             /** @description Unauthorized */
@@ -11316,6 +12956,15 @@ export interface operations {
                 };
                 content?: never;
             };
+            /** @description A storage feature or file size limit in the request is not available on the organization plan */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanGateErrorBody"];
+                };
+            };
             /** @description Forbidden action */
             403: {
                 headers: {
@@ -11356,7 +13005,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["V1PgbouncerConfigResponse"];
+                    "application/json": components["schemas"]["V1PgbouncerConfigResponse_Output"];
                 };
             };
             /** @description Unauthorized */
@@ -11406,7 +13055,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["SupavisorConfigResponse"][];
+                    "application/json": components["schemas"]["SupavisorConfigResponse_Output"][];
                 };
             };
             /** @description Unauthorized */
@@ -11460,7 +13109,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["UpdateSupavisorConfigResponse"];
+                    "application/json": components["schemas"]["UpdateSupavisorConfigResponse_Output"];
                 };
             };
             /** @description Unauthorized */
@@ -11510,7 +13159,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PostgresConfigResponse"];
+                    "application/json": components["schemas"]["PostgresConfigResponse_Output"];
                 };
             };
             /** @description Unauthorized */
@@ -11564,7 +13213,61 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PostgresConfigResponse"];
+                    "application/json": components["schemas"]["PostgresConfigResponse_Output"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden action */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Rate limit exceeded */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Failed to update project's Postgres config */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    "v1-patch-postgres-config": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Project ref */
+                ref: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdatePostgresConfigBody"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PostgresConfigResponse_Output"];
                 };
             };
             /** @description Unauthorized */
@@ -11615,7 +13318,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["RealtimeConfigResponse"];
+                    "application/json": components["schemas"]["RealtimeConfigResponse_Output"];
                 };
             };
             /** @description Unauthorized */
@@ -11752,7 +13455,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ListProvidersResponse"];
+                    "application/json": components["schemas"]["ListProvidersResponse_Output"];
                 };
             };
             /** @description Unauthorized */
@@ -11806,7 +13509,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CreateProviderResponse"];
+                    "application/json": components["schemas"]["CreateProviderResponse_Output"];
                 };
             };
             /** @description Unauthorized */
@@ -11815,6 +13518,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description This feature requires the Pro, Team, or Enterprise organization plan. */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanGateErrorBody"];
+                };
             };
             /** @description Forbidden action */
             403: {
@@ -11857,7 +13569,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["GetProviderResponse"];
+                    "application/json": components["schemas"]["GetProviderResponse_Output"];
                 };
             };
             /** @description Unauthorized */
@@ -11912,7 +13624,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["UpdateProviderResponse"];
+                    "application/json": components["schemas"]["UpdateProviderResponse_Output"];
                 };
             };
             /** @description Unauthorized */
@@ -11921,6 +13633,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description This feature requires the Pro, Team, or Enterprise organization plan. */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanGateErrorBody"];
+                };
             };
             /** @description Forbidden action */
             403: {
@@ -11963,7 +13684,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["DeleteProviderResponse"];
+                    "application/json": components["schemas"]["DeleteProviderResponse_Output"];
                 };
             };
             /** @description Unauthorized */
@@ -12013,7 +13734,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["V1BackupsResponse"];
+                    "application/json": components["schemas"]["V1BackupsResponse_Output"];
                 };
             };
             /** @description Unauthorized */
@@ -12235,6 +13956,149 @@ export interface operations {
             };
         };
     };
+    "v1-get-backup-schedule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Project ref */
+                ref: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["V1BackupScheduleResponse_Output"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description This feature requires the Enterprise organization plan. */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanGateErrorBody"];
+                };
+            };
+            /** @description Forbidden action */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Project or backup schedule not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Rate limit exceeded */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Failed to retrieve backup schedule */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    "v1-update-backup-schedule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Project ref */
+                ref: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["V1UpdateBackupScheduleBody"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["V1BackupScheduleResponse_Output"];
+                };
+            };
+            /** @description Invalid schedule_for format */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description This feature requires the Enterprise organization plan. */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanGateErrorBody"];
+                };
+            };
+            /** @description Forbidden action */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Project or backup schedule not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Rate limit exceeded */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Failed to update backup schedule */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     "v1-undo": {
         parameters: {
             query?: never;
@@ -12297,7 +14161,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["V1ListEntitlementsResponse"];
+                    "application/json": components["schemas"]["V1ListEntitlementsResponse_Output"];
                 };
             };
             /** @description Unauthorized */
@@ -12340,8 +14204,29 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["V1OrganizationMemberResponse"][];
+                    "application/json": components["schemas"]["V1OrganizationMemberResponse_Output"][];
                 };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden action */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Rate limit exceeded */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -12362,7 +14247,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["V1OrganizationSlugResponse"];
+                    "application/json": components["schemas"]["V1OrganizationSlugResponse_Output"];
                 };
             };
             /** @description Unauthorized */
@@ -12406,7 +14291,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["OrganizationProjectClaimResponse"];
+                    "application/json": components["schemas"]["OrganizationProjectClaimResponse_Output"];
                 };
             };
             /** @description Unauthorized */
@@ -12504,7 +14389,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["OrganizationProjectsResponse"];
+                    "application/json": components["schemas"]["OrganizationProjectsResponse_Output"];
                 };
             };
             /** @description Unauthorized */
